@@ -15,6 +15,9 @@ jobs:
       matrix:
         node-version: [ 20.x, 22.x ]
 
+    env:
+      NODE_OPTIONS: "--no-deprecation"
+
     steps:
       - name: Pobranie kodu repozytorium (Checkout)
         uses: actions/checkout@v4
@@ -23,10 +26,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-          cache: 'npm'
 
       - name: Instalacja zależności
-        run: npm ci || npm install
+        run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Weryfikacja typów TypeScript (Lint)
         run: npm run lint
@@ -36,6 +38,6 @@ jobs:
 
       - name: Podsumowanie kompilacji
         run: |
-          echo "✅ Kompilacja aplikacji Książka Przepisów zakończona sukcesem!"
+          echo "✅ Kompilacja aplikacji Cookmate zakończona sukcesem!"
           echo "Rozmiar katalogu dist:"
           du -sh dist/
