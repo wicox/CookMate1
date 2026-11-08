@@ -9,6 +9,8 @@ import {
   Monitor,
   Printer,
   Sparkles,
+  Cpu,
+  RefreshCw,
 } from 'lucide-react';
 import type { AppTab, ViewMode } from '../types/recipe';
 
@@ -21,6 +23,9 @@ interface HeaderProps {
   onOpenNewRecipe: () => void;
   onOpenJsonSync: () => void;
   onOpenGroups: () => void;
+  onOpenCompilationWorkflow: () => void;
+  compilationStatus?: 'success' | 'warning' | 'error';
+  isCompiling?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -32,6 +37,9 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenNewRecipe,
   onOpenJsonSync,
   onOpenGroups,
+  onOpenCompilationWorkflow,
+  compilationStatus = 'success',
+  isCompiling = false,
 }) => {
   return (
     <header className="no-print sticky top-0 z-40 bg-stone-900 text-stone-100 border-b border-stone-800 shadow-md">
@@ -136,6 +144,22 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <FileJson className="w-4 h-4 text-sky-400" />
               <span className="hidden sm:inline">Plik JSON</span>
+            </button>
+
+            {/* Compilation Workflow Trigger */}
+            <button
+              onClick={onOpenCompilationWorkflow}
+              title="Workflow kompilacji bazy i weryfikacji po synchronizacji/uploadzie"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-stone-800/90 text-stone-300 border border-stone-700 hover:text-white hover:bg-stone-700/80 transition-all"
+            >
+              {isCompiling ? (
+                <RefreshCw className="w-4 h-4 text-amber-400 animate-spin" />
+              ) : (
+                <Cpu className={`w-4 h-4 ${compilationStatus === 'success' ? 'text-emerald-400' : 'text-amber-400'}`} />
+              )}
+              <span className="hidden md:inline">
+                {isCompiling ? 'Kompilacja...' : 'Kompilacja'}
+              </span>
             </button>
 
             {/* New Recipe CTA */}

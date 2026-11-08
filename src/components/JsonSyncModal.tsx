@@ -72,7 +72,7 @@ export const JsonSyncModal: React.FC<JsonSyncModalProps> = ({
     }
   };
 
-  // Confirm Import
+  // Confirm Import with Immediate Compilation
   const handleConfirmImport = () => {
     if (!parsedPreview) return;
     onImportSuccess({
@@ -80,11 +80,11 @@ export const JsonSyncModal: React.FC<JsonSyncModalProps> = ({
       mode: importMode,
     });
     setSuccessMsg(
-      `Pomyślnie zaimportowano ${parsedPreview.recipes.length} przepisów!`
+      `Pomyślnie zaimportowano ${parsedPreview.recipes.length} przepisów! Uruchomiono automatyczną kompilację i weryfikację bazy.`
     );
     setTimeout(() => {
       onClose();
-    }, 1200);
+    }, 1400);
   };
 
   return (
@@ -242,11 +242,16 @@ export const JsonSyncModal: React.FC<JsonSyncModalProps> = ({
                   </div>
                 </div>
 
+                <div className="flex items-center gap-2 p-2 bg-amber-500/10 rounded-lg text-[11px] text-amber-900 font-medium">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span>Automatyczny workflow: Po kliknięciu od razu wykona się kompilacja miniatur, indeksów i szablonów.</span>
+                </div>
+
                 <button
                   onClick={handleConfirmImport}
                   className="w-full mt-2 py-2 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs shadow-xs transition-colors"
                 >
-                  Wczytaj i zastosuj przepisy
+                  Wczytaj i skompiluj przepisy
                 </button>
               </div>
             )}

@@ -40,6 +40,11 @@ import { GroupManager } from './components/GroupManager';
 import { MobileSimulator } from './components/MobileSimulator';
 import { exportRecipeToDocx } from './utils/docxExport';
 import { exportSingleRecipeToJson } from './utils/jsonSync';
+import {
+  executeCompilationWorkflow,
+  type CompilationReport,
+} from './utils/compilationWorkflow';
+import { CompilationWorkflowModal } from './components/CompilationWorkflowModal';
 
 const STORAGE_KEYS = {
   RECIPES: 'cookmate_recipes_v1',
@@ -99,6 +104,38 @@ export default function App() {
   const [recipeForPrint, setRecipeForPrint] = useState<Recipe | null>(null);
   const [isJsonSyncOpen, setIsJsonSyncOpen] = useState(false);
   const [isGroupsModalOpen, setIsGroupsModalOpen] = useState(false);
+  const [isCompilationModalOpen, setIsCompilationModalOpen] = useState(false);
+
+  // Compilation Workflow State
+  const [compilationReport, setCompilationReport] = useState<CompilationReport | null>(null);
+  const [isCompiling, setIsCompiling] = useState(false);
+  const [autoCompileOnSync, setAutoCompileOnSync] = useState(true);
+  const [compilationToast, setCompilationToast] = useState<string | null>(null);
+
+  // Execute compilation workflow
+  const triggerCompilation = async (
+    recs: Recipe[],
+    grps: RecipeGroup[],
+    shop: ShoppingItem[],
+    trigger: CompilationReport['trigger'] = 'manual'
+  ) => {
+    setIsCompiling(true);
+    try {
+      const rep = await executeCompilationWorkflow(recs, grps, shop, trigger);
+      setCompilationReport(rep);
+      const msg = `Skompilowano bazę w ${rep.totalDurationMs} ms (${rep.recipesCount} przepisów, ~${rep.totalThumbnailSizeKb} KB grafik)`;
+      setCompilationToast(msg);
+      setTimeout(() => setCompilationToast(null), 3500);
+      return rep;
+    } finally {
+      setIsCompiling(false);
+    }
+  };
+
+  // Initial compilation on mount
+  useEffect(() => {
+    triggerCompilation(recipes, groups, shoppingList, 'manual');
+  }, []);
 
   // Persistence Effects
   useEffect(() => {
@@ -135,14 +172,16 @@ export default function App() {
 
   // Recipe Handlers
   const handleSaveRecipe = (recipeToSave: Recipe) => {
+    let nextRecipes: Recipe[] = [];
     setRecipes((prev) => {
       const existsIndex = prev.findIndex((r) => r.id === recipeToSave.id);
       if (existsIndex >= 0) {
-        const updated = [...prev];
-        updated[existsIndex] = recipeToSave;
-        return updated;
+        nextRecipes = [...prev];
+        nextRecipes[existsIndex] = recipeToSave;
+      } else {
+        nextRecipes = [recipeToSave, ...prev];
       }
-      return [recipeToSave, ...prev];
+      return nextRecipes;
     });
 
     if (selectedRecipe && selectedRecipe.id === recipeToSave.id) {
@@ -155,6 +194,13 @@ export default function App() {
         handleCreateGroup(grpName);
       }
     });
+
+    // Workflow: Immediately compile upon upload/save
+    if (autoCompileOnSync) {
+      setTimeout(() => {
+        triggerCompilation(nextRecipes.length ? nextRecipes : recipes, groups, shoppingList, 'recipe_save');
+      }, 50);
+    }
   };
 
   const handleDeleteRecipe = (recipeId: string) => {
@@ -279,27 +325,46 @@ export default function App() {
     shoppingList?: ShoppingItem[];
     mode: 'merge' | 'replace';
   }) => {
+    let finalRecipes: Recipe[] = [];
+    let finalGroups: RecipeGroup[] = [];
+    let finalShopping: ShoppingItem[] = [];
+
     if (data.mode === 'replace') {
-      setRecipes(data.recipes);
-      if (data.groups?.length) setGroups(data.groups);
-      if (data.shoppingList?.length) setShoppingList(data.shoppingList);
+      finalRecipes = data.recipes;
+      finalGroups = data.groups?.length ? data.groups : groups;
+      finalShopping = data.shoppingList?.length ? data.shoppingList : [];
+      setRecipes(finalRecipes);
+      if (data.groups?.length) setGroups(finalGroups);
+      if (data.shoppingList?.length) setShoppingList(finalShopping);
     } else {
       // Merge unique by title or ID
-      setRecipes((prev) => {
-        const existingIds = new Set(prev.map((r) => r.id));
-        const toAdd = data.recipes.filter((r) => !existingIds.has(r.id));
-        return [...toAdd, ...prev];
-      });
+      const existingIds = new Set(recipes.map((r) => r.id));
+      const toAdd = data.recipes.filter((r) => !existingIds.has(r.id));
+      finalRecipes = [...toAdd, ...recipes];
+      setRecipes(finalRecipes);
+
       if (data.groups?.length) {
-        setGroups((prev) => {
-          const existingNames = new Set(prev.map((g) => g.name.toLowerCase()));
-          const toAdd = data.groups.filter((g) => !existingNames.has(g.name.toLowerCase()));
-          return [...prev, ...toAdd];
-        });
+        const existingNames = new Set(groups.map((g) => g.name.toLowerCase()));
+        const toAddGroups = data.groups.filter((g) => !existingNames.has(g.name.toLowerCase()));
+        finalGroups = [...groups, ...toAddGroups];
+        setGroups(finalGroups);
+      } else {
+        finalGroups = groups;
       }
+
       if (data.shoppingList?.length) {
-        setShoppingList((prev) => [...data.shoppingList!, ...prev]);
+        finalShopping = [...data.shoppingList, ...shoppingList];
+        setShoppingList(finalShopping);
+      } else {
+        finalShopping = shoppingList;
       }
+    }
+
+    // Workflow: Immediately compile upon upload/sync
+    if (autoCompileOnSync) {
+      setTimeout(() => {
+        triggerCompilation(finalRecipes, finalGroups, finalShopping, 'upload_json');
+      }, 60);
     }
   };
 
@@ -342,6 +407,9 @@ export default function App() {
         }}
         onOpenJsonSync={() => setIsJsonSyncOpen(true)}
         onOpenGroups={() => setIsGroupsModalOpen(true)}
+        onOpenCompilationWorkflow={() => setIsCompilationModalOpen(true)}
+        compilationStatus={compilationReport?.status || 'success'}
+        isCompiling={isCompiling}
       />
 
       {/* Main Content Area */}
@@ -654,6 +722,29 @@ export default function App() {
           setSelectedRecipe(null);
         }}
       />
+
+      <CompilationWorkflowModal
+        isOpen={isCompilationModalOpen}
+        onClose={() => setIsCompilationModalOpen(false)}
+        report={compilationReport}
+        isRunning={isCompiling}
+        onRunCompilation={() => triggerCompilation(recipes, groups, shoppingList, 'manual')}
+        autoCompileOnSync={autoCompileOnSync}
+        onToggleAutoCompile={setAutoCompileOnSync}
+      />
+
+      {/* Floating Compilation Toast Notification */}
+      {compilationToast && (
+        <div className="no-print fixed bottom-6 left-6 z-50 bg-stone-900/95 backdrop-blur-md text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-3 border border-stone-700/80 text-xs animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <div className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+            <CheckCircle2 className="w-4 h-4" />
+          </div>
+          <div>
+            <p className="font-semibold text-white">Workflow Kompilacji</p>
+            <p className="text-[11px] text-stone-300">{compilationToast}</p>
+          </div>
+        </div>
+      )}
 
     </div>
   );
