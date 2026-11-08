@@ -1,0 +1,65 @@
+name: Kompilacja i Wdrożenie na GitHub Pages
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+# Uprawnienia wymagane do automatycznego wdrożenia na GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+env:
+  NODE_OPTIONS: "--no-deprecation"
+
+jobs:
+  build-and-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobranie kodu repozytorium (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja środowiska Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalacja zależności
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      - name: Weryfikacja typów TypeScript (Lint)
+        run: npm run lint
+
+      - name: Kompilacja produkcyjna projektu (Vite Build)
+        run: npm run build
+
+      - name: Utworzenie 404.html dla obsługi routingu GitHub Pages
+        run: cp dist/index.html dist/404.html
+
+      - name: Utworzenie pliku .nojekyll (zapobiega ignorowaniu plików przez Jekyll)
+        run: touch dist/.nojekyll
+
+      - name: Konfiguracja GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Przesłanie artefaktu strony (Upload Pages Artifact)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './dist'
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build-and-compile
+    steps:
+      - name: Publikacja na żywo na GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

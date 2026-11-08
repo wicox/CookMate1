@@ -188,10 +188,10 @@ export const CompilationWorkflowModal: React.FC<CompilationWorkflowModalProps> =
           <div className="p-4 rounded-2xl bg-stone-900 text-stone-200 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-amber-400">
               <GitBranch className="w-4 h-4" />
-              <span>CI/CD Workflow w repozytorium (.github/workflows/compile.yml)</span>
+              <span>CI/CD & GitHub Pages (.github/workflows/deploy.yml)</span>
             </div>
             <p className="text-[11px] text-stone-400 leading-relaxed">
-              Utworzono regułę GitHub Actions, która przy każdym <code>git push</code>, uploadzie lub synchronizacji kodu automatycznie odpala proces kompilacji: instaluje zależności, wykonuje linting TypeScript (<code>tsc --noEmit</code>) oraz pełną kompilację Vite (<code>npm run build</code>).
+              Utworzono regułę GitHub Actions, która przy każdym <code>git push</code> lub synchronizacji kodu automatycznie kompiluje projekt (<code>npm run build</code>) i publikuje go bezpośrednio na Twoim <strong>GitHub Pages</strong>.
             </p>
           </div>
 
