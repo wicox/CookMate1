@@ -10,300 +10,581 @@ import {
   WidthType,
   BorderStyle,
   AlignmentType,
+  ImageRun,
 } from 'docx';
 import type { Recipe } from '../types/recipe';
 
 /**
- * Generates and triggers download of a styled Microsoft Word (.docx) document
- * for the selected recipe.
+ * Fetch or decode an image URL / base64 string into a Uint8Array for docx embedding.
+ */
+async function getImageBytes(urlOrBase64: string): Promise<Uint8Array | null> {
+  if (!urlOrBase64) return null;
+  try {
+    if (urlOrBase64.startsWith('data:image/')) {
+      const parts = urlOrBase64.split(',');
+      if (parts.length < 2) return null;
+      const base64Data = parts[1];
+      const binaryString = window.atob(base64Data);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes;
+    } else {
+      const response = await fetch(urlOrBase64);
+      if (!response.ok) return null;
+      const arrayBuffer = await response.arrayBuffer();
+      return new Uint8Array(arrayBuffer);
+    }
+  } catch (err) {
+    console.warn('Nie udało się załadować grafiki do pliku Word:', err);
+    return null;
+  }
+}
+
+/**
+ * Generates and triggers download of a beautifully styled, magazine-grade
+ * Microsoft Word (.docx) document with embedded photo thumbnail,
+ * elegant typography, metadata banner, shaded ingredients table, and step-by-step instructions.
  */
 export async function exportRecipeToDocx(recipe: Recipe): Promise<void> {
-  const tableBorderNone = {
+  const borderNone = {
     top: { style: BorderStyle.NONE, size: 0, color: 'auto' },
     bottom: { style: BorderStyle.NONE, size: 0, color: 'auto' },
     left: { style: BorderStyle.NONE, size: 0, color: 'auto' },
     right: { style: BorderStyle.NONE, size: 0, color: 'auto' },
   };
 
-  // Group ingredients by section if present
-  const ingredientRows: TableRow[] = [];
-  
-  // Header row
-  ingredientRows.push(
+  const subtleBorder = {
+    top: { style: BorderStyle.SINGLE, size: 2, color: 'E7E5E4' },
+    bottom: { style: BorderStyle.SINGLE, size: 2, color: 'E7E5E4' },
+    left: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+    right: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+  };
+
+  // Try to load thumbnail image bytes
+  const imageBytes = await getImageBytes(recipe.thumbnail);
+
+  // 1. Header Table: Left Column (Title & Description), Right Column (Miniature Photo)
+  const headerCells: TableCell[] = [
+    new TableCell({
+      width: { size: imageBytes ? 6200 : 9200, type: WidthType.DXA },
+      borders: borderNone,
+      children: [
+        // Category kicker
+        new Paragraph({
+          spacing: { before: 0, after: 100 },
+          children: [
+            new TextRun({
+              text: (recipe.groups.join(' · ') || 'PRZEPIS KULINARNY').toUpperCase(),
+              bold: true,
+              size: 19, // 9.5pt
+              color: 'B45309', // Amber 700
+              font: 'Segoe UI',
+            }),
+          ],
+        }),
+
+        // Recipe Main Title
+        new Paragraph({
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 0, after: 140 },
+          children: [
+            new TextRun({
+              text: recipe.title,
+              bold: true,
+              size: 40, // 20pt
+              color: '451A03', // Warm dark amber/chocolate
+              font: 'Georgia',
+            }),
+          ],
+        }),
+
+        // Description
+        ...(recipe.description
+          ? [
+              new Paragraph({
+                spacing: { before: 0, after: 180 },
+                children: [
+                  new TextRun({
+                    text: recipe.description,
+                    italics: true,
+                    size: 21, // 10.5pt
+                    color: '57534E',
+                    font: 'Segoe UI',
+                  }),
+                ],
+              }),
+            ]
+          : []),
+      ],
+    }),
+  ];
+
+  // Right column: Photo thumbnail if available
+  if (imageBytes) {
+    const isPng = recipe.thumbnail && recipe.thumbnail.includes('png');
+    headerCells.push(
+      new TableCell({
+        width: { size: 3000, type: WidthType.DXA },
+        borders: borderNone,
+        children: [
+          new Paragraph({
+            alignment: AlignmentType.RIGHT,
+            spacing: { before: 0, after: 120 },
+            children: [
+              new ImageRun({
+                type: isPng ? 'png' : 'jpg',
+                data: imageBytes,
+                transformation: {
+                  width: 175,
+                  height: 130,
+                },
+              }),
+            ],
+          }),
+        ],
+      })
+    );
+  }
+
+  const headerTable = new Table({
+    width: { size: 9200, type: WidthType.DXA },
+    rows: [
+      new TableRow({
+        children: headerCells,
+      }),
+    ],
+  });
+
+  // 2. Metrics Strip Banner (Shaded in light golden amber #FEF3C7)
+  const metricsTable = new Table({
+    width: { size: 9200, type: WidthType.DXA },
+    rows: [
+      new TableRow({
+        children: [
+          new TableCell({
+            width: { size: 2300, type: WidthType.DXA },
+            shading: { fill: 'FEF3C7' },
+            borders: {
+              top: { style: BorderStyle.SINGLE, size: 6, color: 'F59E0B' },
+              bottom: { style: BorderStyle.SINGLE, size: 6, color: 'F59E0B' },
+              left: { style: BorderStyle.SINGLE, size: 6, color: 'F59E0B' },
+              right: { style: BorderStyle.SINGLE, size: 2, color: 'FDE68A' },
+            },
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { before: 80, after: 40 },
+                children: [
+                  new TextRun({ text: 'Porcje: ', bold: true, size: 18, color: '78350F' }),
+                  new TextRun({ text: `${recipe.servings}`, bold: true, size: 20, color: '92400E' }),
+                ],
+              }),
+            ],
+          }),
+          new TableCell({
+            width: { size: 2300, type: WidthType.DXA },
+            shading: { fill: 'FEF3C7' },
+            borders: {
+              top: { style: BorderStyle.SINGLE, size: 6, color: 'F59E0B' },
+              bottom: { style: BorderStyle.SINGLE, size: 6, color: 'F59E0B' },
+              left: borderNone.left,
+              right: { style: BorderStyle.SINGLE, size: 2, color: 'FDE68A' },
+            },
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { before: 80, after: 40 },
+                children: [
+                  new TextRun({ text: 'Przygotowanie: ', bold: true, size: 18, color: '78350F' }),
+                  new TextRun({ text: `${recipe.prepTimeMinutes} min`, bold: true, size: 20, color: '92400E' }),
+                ],
+              }),
+            ],
+          }),
+          new TableCell({
+            width: { size: 2300, type: WidthType.DXA },
+            shading: { fill: 'FEF3C7' },
+            borders: {
+              top: { style: BorderStyle.SINGLE, size: 6, color: 'F59E0B' },
+              bottom: { style: BorderStyle.SINGLE, size: 6, color: 'F59E0B' },
+              left: borderNone.left,
+              right: { style: BorderStyle.SINGLE, size: 2, color: 'FDE68A' },
+            },
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { before: 80, after: 40 },
+                children: [
+                  new TextRun({ text: 'Gotowanie: ', bold: true, size: 18, color: '78350F' }),
+                  new TextRun({ text: `${recipe.cookTimeMinutes} min`, bold: true, size: 20, color: '92400E' }),
+                ],
+              }),
+            ],
+          }),
+          new TableCell({
+            width: { size: 2300, type: WidthType.DXA },
+            shading: { fill: 'FEF3C7' },
+            borders: {
+              top: { style: BorderStyle.SINGLE, size: 6, color: 'F59E0B' },
+              bottom: { style: BorderStyle.SINGLE, size: 6, color: 'F59E0B' },
+              left: borderNone.left,
+              right: { style: BorderStyle.SINGLE, size: 6, color: 'F59E0B' },
+            },
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { before: 80, after: 40 },
+                children: [
+                  new TextRun({ text: 'Trudność: ', bold: true, size: 18, color: '78350F' }),
+                  new TextRun({ text: `${recipe.difficulty}`, bold: true, size: 20, color: '92400E' }),
+                ],
+              }),
+            ],
+          }),
+        ],
+      }),
+    ],
+  });
+
+  // 3. Ingredients Table with Shaded Rows and Checkboxes
+  const ingredientTableRows: TableRow[] = [
+    // Header Row
     new TableRow({
       children: [
         new TableCell({
-          width: { size: 3000, type: WidthType.DXA },
-          children: [new Paragraph({ children: [new TextRun({ text: 'Ilość', bold: true, color: '78350F' })] })],
-          borders: { bottom: { style: BorderStyle.SINGLE, size: 8, color: 'D97706' }, top: tableBorderNone.top, left: tableBorderNone.left, right: tableBorderNone.right },
+          width: { size: 2800, type: WidthType.DXA },
+          shading: { fill: 'F5F5F4' },
+          borders: {
+            bottom: { style: BorderStyle.SINGLE, size: 8, color: 'D97706' },
+            top: borderNone.top,
+            left: borderNone.left,
+            right: borderNone.right,
+          },
+          children: [
+            new Paragraph({
+              spacing: { before: 60, after: 60 },
+              children: [new TextRun({ text: 'Ilość i jednostka', bold: true, size: 20, color: '78350F' })],
+            }),
+          ],
         }),
         new TableCell({
-          width: { size: 6000, type: WidthType.DXA },
-          children: [new Paragraph({ children: [new TextRun({ text: 'Składnik', bold: true, color: '78350F' })] })],
-          borders: { bottom: { style: BorderStyle.SINGLE, size: 8, color: 'D97706' }, top: tableBorderNone.top, left: tableBorderNone.left, right: tableBorderNone.right },
+          width: { size: 6400, type: WidthType.DXA },
+          shading: { fill: 'F5F5F4' },
+          borders: {
+            bottom: { style: BorderStyle.SINGLE, size: 8, color: 'D97706' },
+            top: borderNone.top,
+            left: borderNone.left,
+            right: borderNone.right,
+          },
+          children: [
+            new Paragraph({
+              spacing: { before: 60, after: 60 },
+              children: [new TextRun({ text: 'Składnik', bold: true, size: 20, color: '78350F' })],
+            }),
+          ],
         }),
       ],
-    })
-  );
+    }),
+  ];
 
   let currentSection = '';
-  recipe.ingredients.forEach((ing) => {
+  recipe.ingredients.forEach((ing, i) => {
+    // If section heading changed
     if (ing.section && ing.section !== currentSection) {
       currentSection = ing.section;
-      ingredientRows.push(
+      ingredientTableRows.push(
         new TableRow({
           children: [
             new TableCell({
               columnSpan: 2,
+              shading: { fill: 'FFFBEB' },
+              borders: borderNone,
               children: [
                 new Paragraph({
                   spacing: { before: 120, after: 60 },
-                  children: [new TextRun({ text: `• ${currentSection}`, bold: true, italics: true, color: '92400E' })],
+                  children: [
+                    new TextRun({
+                      text: `• ${currentSection.toUpperCase()}`,
+                      bold: true,
+                      size: 20,
+                      color: 'B45309',
+                    }),
+                  ],
                 }),
               ],
-              borders: tableBorderNone,
             }),
           ],
         })
       );
     }
 
-    ingredientRows.push(
+    const isEven = i % 2 === 0;
+    const rowShading = isEven ? 'FAFAF9' : 'FFFFFF';
+
+    ingredientTableRows.push(
       new TableRow({
         children: [
           new TableCell({
-            width: { size: 3000, type: WidthType.DXA },
+            width: { size: 2800, type: WidthType.DXA },
+            shading: { fill: rowShading },
+            borders: subtleBorder,
             children: [
               new Paragraph({
+                spacing: { before: 50, after: 50 },
                 children: [
                   new TextRun({
-                    text: `${ing.amount ? `${ing.amount} ` : ''}${ing.unit || ''}`.trim() || '—',
+                    text: `[   ]  ${ing.amount ? `${ing.amount} ` : ''}${ing.unit || ''}`.trim() || '[   ] —',
                     bold: true,
-                    color: '44403C',
+                    size: 20,
+                    color: '92400E',
                   }),
                 ],
               }),
             ],
-            borders: {
-              bottom: { style: BorderStyle.SINGLE, size: 2, color: 'E7E5E4' },
-              top: tableBorderNone.top,
-              left: tableBorderNone.left,
-              right: tableBorderNone.right,
-            },
           }),
           new TableCell({
-            width: { size: 6000, type: WidthType.DXA },
+            width: { size: 6400, type: WidthType.DXA },
+            shading: { fill: rowShading },
+            borders: subtleBorder,
             children: [
               new Paragraph({
+                spacing: { before: 50, after: 50 },
                 children: [
                   new TextRun({
                     text: ing.name,
+                    size: 21,
                     color: '1C1917',
                   }),
                 ],
               }),
             ],
-            borders: {
-              bottom: { style: BorderStyle.SINGLE, size: 2, color: 'E7E5E4' },
-              top: tableBorderNone.top,
-              left: tableBorderNone.left,
-              right: tableBorderNone.right,
-            },
           }),
         ],
       })
     );
   });
 
-  // Step paragraphs
+  const ingredientsTable = new Table({
+    width: { size: 9200, type: WidthType.DXA },
+    rows: ingredientTableRows,
+  });
+
+  // 4. Steps Section
   const stepParagraphs = recipe.steps.map((step, idx) => {
     return [
+      // Step Title Banner
       new Paragraph({
         heading: HeadingLevel.HEADING_3,
-        spacing: { before: 180, after: 60 },
+        spacing: { before: 200, after: 60 },
         children: [
           new TextRun({
-            text: `Krok ${idx + 1}`,
+            text: `Krok ${idx + 1}.`,
             bold: true,
-            color: 'B45309',
             size: 24, // 12pt
+            color: '92400E',
+            font: 'Georgia',
           }),
           ...(step.timerMinutes
             ? [
                 new TextRun({
-                  text: ` (⏱ ${step.timerMinutes} min)`,
+                  text: `   (⏱ Minutnik: ${step.timerMinutes} min)`,
                   italics: true,
-                  color: '78716C',
                   size: 20,
+                  color: '78716C',
+                  font: 'Segoe UI',
                 }),
               ]
             : []),
         ],
       }),
+
+      // Step Instruction
       new Paragraph({
-        spacing: { after: 120 },
+        spacing: { before: 0, after: step.tip ? 60 : 140 },
         children: [
           new TextRun({
             text: step.instruction,
-            color: '1C1917',
             size: 22, // 11pt
+            color: '1C1917',
+            font: 'Segoe UI',
           }),
         ],
       }),
+
+      // Chef tip if present
       ...(step.tip
         ? [
-            new Paragraph({
-              spacing: { after: 100 },
-              children: [
-                new TextRun({
-                  text: `💡 Wskazówka: ${step.tip}`,
-                  italics: true,
-                  color: '92400E',
-                  size: 20,
+            new Table({
+              width: { size: 9200, type: WidthType.DXA },
+              rows: [
+                new TableRow({
+                  children: [
+                    new TableCell({
+                      width: { size: 9200, type: WidthType.DXA },
+                      shading: { fill: 'FEFCE8' }, // Light yellow callout
+                      borders: {
+                        left: { style: BorderStyle.SINGLE, size: 16, color: 'F59E0B' },
+                        top: borderNone.top,
+                        right: borderNone.right,
+                        bottom: borderNone.bottom,
+                      },
+                      children: [
+                        new Paragraph({
+                          spacing: { before: 60, after: 60 },
+                          children: [
+                            new TextRun({
+                              text: `💡 Wskazówka szefa kuchni: ${step.tip}`,
+                              italics: true,
+                              size: 20,
+                              color: '78350F',
+                              font: 'Segoe UI',
+                            }),
+                          ],
+                        }),
+                      ],
+                    }),
+                  ],
                 }),
               ],
             }),
+            new Paragraph({ spacing: { before: 0, after: 120 } }),
           ]
         : []),
     ];
   }).flat();
 
+  // Create Document
   const doc = new Document({
     sections: [
       {
         properties: {
           page: {
             margin: {
-              top: 1440, // 1 inch
-              bottom: 1440,
-              left: 1440,
-              right: 1440,
+              top: 1080, // 0.75 inch margins for elegant cookbook look
+              bottom: 1080,
+              left: 1080,
+              right: 1080,
             },
           },
         },
         children: [
-          // Title
+          // Header with Photo & Title
+          headerTable,
+
+          // Space before metrics
+          new Paragraph({ spacing: { before: 140, after: 0 } }),
+
+          // Metrics Banner
+          metricsTable,
+
+          // Space before ingredients
+          new Paragraph({ spacing: { before: 240, after: 0 } }),
+
+          // Section Title: Składniki
           new Paragraph({
-            heading: HeadingLevel.HEADING_1,
-            alignment: AlignmentType.CENTER,
-            spacing: { after: 200 },
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 100, after: 120 },
             children: [
               new TextRun({
-                text: recipe.title,
+                text: 'SKŁADNIKI',
                 bold: true,
-                size: 38, // 19pt
+                size: 26, // 13pt
                 color: '78350F',
                 font: 'Georgia',
               }),
             ],
           }),
 
-          // Description
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            spacing: { after: 260 },
-            children: [
-              new TextRun({
-                text: recipe.description || 'Przepis kulinarny',
-                italics: true,
-                size: 22,
-                color: '57534E',
-              }),
-            ],
-          }),
+          // Ingredients Table
+          ingredientsTable,
 
-          // Metadata line
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            spacing: { after: 300 },
-            children: [
-              new TextRun({ text: 'Porcje: ', bold: true, color: '78716C' }),
-              new TextRun({ text: `${recipe.servings}  |  `, color: '1C1917' }),
-              new TextRun({ text: 'Przygotowanie: ', bold: true, color: '78716C' }),
-              new TextRun({ text: `${recipe.prepTimeMinutes} min  |  `, color: '1C1917' }),
-              new TextRun({ text: 'Gotowanie/Pieczenie: ', bold: true, color: '78716C' }),
-              new TextRun({ text: `${recipe.cookTimeMinutes} min  |  `, color: '1C1917' }),
-              new TextRun({ text: 'Trudność: ', bold: true, color: '78716C' }),
-              new TextRun({ text: `${recipe.difficulty}  |  `, color: '1C1917' }),
-              new TextRun({ text: 'Grupy: ', bold: true, color: '78716C' }),
-              new TextRun({ text: `${recipe.groups.join(', ') || 'Ogólne'}`, color: 'B45309' }),
-            ],
-          }),
+          // Space before steps
+          new Paragraph({ spacing: { before: 240, after: 0 } }),
 
-          // Ingredients header
+          // Section Title: Sposób przygotowania
           new Paragraph({
             heading: HeadingLevel.HEADING_2,
-            spacing: { before: 200, after: 140 },
+            spacing: { before: 100, after: 120 },
             children: [
               new TextRun({
-                text: 'Składniki',
+                text: 'SPOSÓB PRZYGOTOWANIA',
                 bold: true,
-                size: 28, // 14pt
-                color: '92400E',
+                size: 26, // 13pt
+                color: '78350F',
+                font: 'Georgia',
               }),
             ],
           }),
 
-          // Ingredients table
-          new Table({
-            rows: ingredientRows,
-            width: { size: 9000, type: WidthType.DXA },
-          }),
-
-          // Instructions header
-          new Paragraph({
-            heading: HeadingLevel.HEADING_2,
-            spacing: { before: 360, after: 140 },
-            children: [
-              new TextRun({
-                text: 'Sposób przygotowania',
-                bold: true,
-                size: 28, // 14pt
-                color: '92400E',
-              }),
-            ],
-          }),
-
-          // Instructions list
+          // Preparation Steps
           ...stepParagraphs,
 
-          // Notes if present
+          // Chef notes box if present
           ...(recipe.notes
             ? [
-                new Paragraph({
-                  heading: HeadingLevel.HEADING_2,
-                  spacing: { before: 280, after: 100 },
-                  children: [
-                    new TextRun({
-                      text: 'Notatki kucharza',
-                      bold: true,
-                      size: 26,
-                      color: '92400E',
-                    }),
-                  ],
-                }),
-                new Paragraph({
-                  children: [
-                    new TextRun({
-                      text: recipe.notes,
-                      italics: true,
-                      color: '44403C',
+                new Paragraph({ spacing: { before: 200, after: 0 } }),
+                new Table({
+                  width: { size: 9200, type: WidthType.DXA },
+                  rows: [
+                    new TableRow({
+                      children: [
+                        new TableCell({
+                          width: { size: 9200, type: WidthType.DXA },
+                          shading: { fill: 'F5F5F4' },
+                          borders: {
+                            left: { style: BorderStyle.SINGLE, size: 16, color: 'D97706' },
+                            top: borderNone.top,
+                            right: borderNone.right,
+                            bottom: borderNone.bottom,
+                          },
+                          children: [
+                            new Paragraph({
+                              spacing: { before: 80, after: 40 },
+                              children: [
+                                new TextRun({
+                                  text: 'Notatki kucharza & podawanie:',
+                                  bold: true,
+                                  size: 21,
+                                  color: '44403C',
+                                  font: 'Segoe UI',
+                                }),
+                              ],
+                            }),
+                            new Paragraph({
+                              spacing: { before: 0, after: 80 },
+                              children: [
+                                new TextRun({
+                                  text: recipe.notes,
+                                  italics: true,
+                                  size: 21,
+                                  color: '57534E',
+                                  font: 'Segoe UI',
+                                }),
+                              ],
+                            }),
+                          ],
+                        }),
+                      ],
                     }),
                   ],
                 }),
               ]
             : []),
 
-          // Footer
+          // Elegant Document Footer
           new Paragraph({
             alignment: AlignmentType.RIGHT,
-            spacing: { before: 400 },
+            spacing: { before: 400, after: 100 },
             children: [
               new TextRun({
-                text: 'Wygenerowano z aplikacji Książka Przepisów & Lista Zakupów',
+                text: 'Wygenerowano z aplikacji Książka Przepisów Cookmate PL  ·  Smacznego!',
                 italics: true,
-                size: 16,
+                size: 16, // 8pt
                 color: 'A8A29E',
+                font: 'Segoe UI',
               }),
             ],
           }),

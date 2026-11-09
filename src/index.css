@@ -28,39 +28,77 @@
   background: rgba(120, 113, 108, 0.6);
 }
 
-/* Print specifications for A4 */
+/* Print specifications for A4: Guaranteed 1 single page without duplication */
 @media print {
   @page {
     size: A4 portrait;
-    margin: 12mm 14mm 14mm 14mm;
+    margin: 8mm 10mm 8mm 10mm;
   }
   
   html, body {
     background: #ffffff !important;
     color: #1c1917 !important;
-    font-size: 11pt !important;
-    line-height: 1.4 !important;
+    font-size: 9.5pt !important;
+    line-height: 1.28 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
   }
 
+  /* CRITICAL FIX: Hide all background page contents when printing to avoid duplicate prints */
+  body > #root > div > header,
+  body > #root > div > main,
+  body > #root > div > footer,
+  header,
+  main,
+  footer,
+  nav,
   .no-print {
     display: none !important;
+    height: 0 !important;
+    max-height: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
+
+  /* Make sure modal backdrop is transparent and static */
+  .a4-print-overlay {
+    position: static !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    z-index: 9999 !important;
   }
 
   .print-container {
-    padding: 0 !important;
-    margin: 0 !important;
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
     max-width: 100% !important;
+    height: auto !important;
+    max-height: 278mm !important; /* Fits perfectly on 1 A4 sheet */
     box-shadow: none !important;
     border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    overflow: hidden !important;
   }
 
-  .print-break-inside-avoid {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-  
   .print-header-img {
-    max-height: 190px !important;
+    width: 80px !important;
+    height: 64px !important;
+    max-width: 80px !important;
+    max-height: 64px !important;
     object-fit: cover !important;
+    border-radius: 6px !important;
   }
 }

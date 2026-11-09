@@ -11,9 +11,16 @@ import {
   Tag,
   Check,
   AlertCircle,
+  Settings2,
+  ListPlus,
 } from 'lucide-react';
 import type { Recipe, Ingredient, Step, RecipeGroup } from '../types/recipe';
 import { compressImageToThumbnail } from '../utils/imageCompressor';
+import {
+  getAvailableUnits,
+  addUnitToList,
+  removeUnitFromList,
+} from '../utils/units';
 
 interface RecipeFormModalProps {
   recipe?: Recipe | null;
@@ -66,6 +73,27 @@ export const RecipeFormModal: React.FC<RecipeFormModalProps> = ({
           { id: '2', stepNumber: 2, instruction: 'Gotuj na wolnym ogniu przez 20 minut.', timerMinutes: 20 },
         ]
   );
+
+  // Available units list (g, ml, szt, łyżki, szklanki etc.)
+  const [availableUnits, setAvailableUnits] = useState<string[]>(() => getAvailableUnits());
+  const [showUnitsManager, setShowUnitsManager] = useState(false);
+  const [customUnitInput, setCustomUnitInput] = useState('');
+
+  const handleAddNewCustomUnit = (unitName: string, targetIngredientIdx?: number) => {
+    const clean = unitName.trim();
+    if (!clean) return;
+    const updated = addUnitToList(clean, availableUnits);
+    setAvailableUnits(updated);
+    setCustomUnitInput('');
+    if (typeof targetIngredientIdx === 'number') {
+      handleUpdateIngredient(targetIngredientIdx, 'unit', clean);
+    }
+  };
+
+  const handleRemoveCustomUnit = (unitToRemove: string) => {
+    const updated = removeUnitFromList(unitToRemove, availableUnits);
+    setAvailableUnits(updated);
+  };
 
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -449,68 +477,177 @@ export const RecipeFormModal: React.FC<RecipeFormModalProps> = ({
 
           {/* Section 3: Ingredients */}
           <div>
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700">
                   Składniki potrawy
                 </h3>
                 <p className="text-[11px] text-stone-500">
-                  Wpisz nazwę, ilość oraz jednostkę (te składniki tworzą też listę zakupów)
+                  Wybierz jednostkę z listy (g, ml, szt, łyżki, szklanki) lub dodaj własną
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleAddIngredient}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-lg transition-colors"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Dodaj składnik
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowUnitsManager(!showUnitsManager)}
+                  className={`inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border transition-colors ${
+                    showUnitsManager
+                      ? 'bg-amber-100 border-amber-300 text-amber-900'
+                      : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-50'
+                  }`}
+                  title="Zarządzaj listą jednostek"
+                >
+                  <Settings2 className="w-3.5 h-3.5 text-stone-500" />
+                  <span>Jednostki</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleAddIngredient}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-lg transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Dodaj składnik
+                </button>
+              </div>
             </div>
 
-            <div className="space-y-2">
-              {ingredients.map((ing, idx) => (
-                <div
-                  key={ing.id || idx}
-                  className="flex items-center gap-2 p-2 rounded-xl bg-stone-50 border border-stone-200"
-                >
+            {/* Units Management Panel (Collapsible) */}
+            {showUnitsManager && (
+              <div className="mb-3 p-3 bg-amber-50/70 border border-amber-200 rounded-2xl animate-in fade-in duration-150">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                    <ListPlus className="w-4 h-4 text-amber-600" />
+                    Zarządzaj dostępnymi jednostkami
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowUnitsManager(false)}
+                    className="text-[11px] text-stone-500 hover:text-stone-800"
+                  >
+                    Zamknij
+                  </button>
+                </div>
+
+                {/* Add new unit row */}
+                <div className="flex gap-2 mb-2.5">
                   <input
                     type="text"
-                    placeholder="Nazwa składnika (np. Buraki)"
-                    value={ing.name}
-                    onChange={(e) => handleUpdateIngredient(idx, 'name', e.target.value)}
-                    className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-stone-300 bg-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Ilość (np. 1.5)"
-                    value={ing.amount}
-                    onChange={(e) => handleUpdateIngredient(idx, 'amount', e.target.value)}
-                    className="w-20 text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Jedn. (np. kg)"
-                    value={ing.unit}
-                    onChange={(e) => handleUpdateIngredient(idx, 'unit', e.target.value)}
-                    className="w-20 text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Sekcja (np. Ciasto)"
-                    value={ing.section || ''}
-                    onChange={(e) => handleUpdateIngredient(idx, 'section', e.target.value)}
-                    className="w-28 text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hidden sm:block"
+                    value={customUnitInput}
+                    onChange={(e) => setCustomUnitInput(e.target.value)}
+                    placeholder="Wpisz nową jednostkę (np. kostka, garść, ząbek)..."
+                    className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-amber-300 bg-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddNewCustomUnit(customUnitInput);
+                      }
+                    }}
                   />
                   <button
                     type="button"
-                    onClick={() => handleRemoveIngredient(idx)}
-                    className="p-1.5 text-stone-400 hover:text-red-600 rounded-lg transition-colors"
+                    onClick={() => handleAddNewCustomUnit(customUnitInput)}
+                    className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold transition-colors"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    Dodaj
                   </button>
                 </div>
-              ))}
+
+                {/* Available units chips with remove buttons */}
+                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pt-1">
+                  {availableUnits.map((u) => (
+                    <span
+                      key={u}
+                      className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-stone-800 shadow-2xs"
+                    >
+                      <span>{u}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCustomUnit(u)}
+                        className="text-stone-400 hover:text-red-600 p-0.5 rounded transition-colors"
+                        title={`Usuń jednostkę "${u}"`}
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              {ingredients.map((ing, idx) => {
+                // Ensure existing unit is in the list of options
+                const hasCustomUnit = ing.unit && !availableUnits.includes(ing.unit);
+
+                return (
+                  <div
+                    key={ing.id || idx}
+                    className="flex items-center gap-2 p-2 rounded-xl bg-stone-50 border border-stone-200"
+                  >
+                    <input
+                      type="text"
+                      placeholder="Nazwa składnika (np. Buraki)"
+                      value={ing.name}
+                      onChange={(e) => handleUpdateIngredient(idx, 'name', e.target.value)}
+                      className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-stone-300 bg-white"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Ilość (np. 1.5)"
+                      value={ing.amount}
+                      onChange={(e) => handleUpdateIngredient(idx, 'amount', e.target.value)}
+                      className="w-20 text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white"
+                    />
+
+                    {/* Unit Dropdown Selector */}
+                    <select
+                      value={ing.unit}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === '__add_new__') {
+                          setShowUnitsManager(true);
+                          const promptUnit = prompt('Wpisz nazwę nowej jednostki (np. puszka, kostka):');
+                          if (promptUnit) {
+                            handleAddNewCustomUnit(promptUnit, idx);
+                          }
+                        } else {
+                          handleUpdateIngredient(idx, 'unit', val);
+                        }
+                      }}
+                      className="w-24 text-xs px-2 py-1.5 rounded-lg border border-stone-300 bg-white text-stone-800 font-medium cursor-pointer"
+                    >
+                      <option value="">— brak —</option>
+                      {hasCustomUnit && (
+                        <option value={ing.unit}>{ing.unit} (obecna)</option>
+                      )}
+                      {availableUnits.map((u) => (
+                        <option key={u} value={u}>
+                          {u}
+                        </option>
+                      ))}
+                      <option value="__add_new__" className="text-amber-700 font-semibold">
+                        + Nowa jednostka...
+                      </option>
+                    </select>
+
+                    <input
+                      type="text"
+                      placeholder="Sekcja (np. Ciasto)"
+                      value={ing.section || ''}
+                      onChange={(e) => handleUpdateIngredient(idx, 'section', e.target.value)}
+                      className="w-28 text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hidden sm:block"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveIngredient(idx)}
+                      className="p-1.5 text-stone-400 hover:text-red-600 rounded-lg transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
