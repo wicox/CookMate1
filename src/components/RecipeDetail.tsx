@@ -53,6 +53,12 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({
   // Shopping added toast
   const [showShoppingToast, setShowShoppingToast] = useState(false);
 
+  useEffect(() => {
+    setServings(recipe.servings || 4);
+    setCheckedIngredients({});
+    setCompletedSteps({});
+  }, [recipe.id, recipe.servings]);
+
   // Portion multiplier calculation
   const ratio = servings / (recipe.servings || 1);
 

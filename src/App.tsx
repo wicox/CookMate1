@@ -680,6 +680,7 @@ export default function App() {
 
       {/* Modals */}
       <RecipeFormModal
+        key={editingRecipe ? `edit-${editingRecipe.id}` : isRecipeFormOpen ? 'new-open' : 'new-closed'}
         isOpen={isRecipeFormOpen}
         recipe={editingRecipe}
         groups={groups}

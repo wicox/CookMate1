@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   X,
   Upload,
@@ -31,6 +31,20 @@ interface RecipeFormModalProps {
   onCreateGroup?: (name: string) => void;
 }
 
+const createEmptyIngredient = (): Ingredient => ({
+  id: `ing-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+  name: '',
+  amount: '',
+  unit: 'g',
+  section: '',
+});
+
+const createEmptyStep = (stepNumber = 1): Step => ({
+  id: `step-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+  stepNumber,
+  instruction: '',
+});
+
 export const RecipeFormModal: React.FC<RecipeFormModalProps> = ({
   recipe,
   groups,
@@ -43,41 +57,71 @@ export const RecipeFormModal: React.FC<RecipeFormModalProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Form State
-  const [title, setTitle] = useState(recipe?.title || '');
-  const [description, setDescription] = useState(recipe?.description || '');
-  const [thumbnail, setThumbnail] = useState(recipe?.thumbnail || '');
-  const [prepTimeMinutes, setPrepTimeMinutes] = useState(recipe?.prepTimeMinutes || 20);
-  const [cookTimeMinutes, setCookTimeMinutes] = useState(recipe?.cookTimeMinutes || 30);
-  const [servings, setServings] = useState(recipe?.servings || 4);
-  const [difficulty, setDifficulty] = useState<Recipe['difficulty']>(recipe?.difficulty || 'Średni');
-  const [selectedGroups, setSelectedGroups] = useState<string[]>(recipe?.groups || ['Wigilia']);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [thumbnail, setThumbnail] = useState('');
+  const [prepTimeMinutes, setPrepTimeMinutes] = useState(20);
+  const [cookTimeMinutes, setCookTimeMinutes] = useState(30);
+  const [servings, setServings] = useState(4);
+  const [difficulty, setDifficulty] = useState<Recipe['difficulty']>('Średni');
+  const [selectedGroups, setSelectedGroups] = useState<string[]>(['Ogólne']);
   const [newGroupInput, setNewGroupInput] = useState('');
-  const [notes, setNotes] = useState(recipe?.notes || '');
-  
-  // Ingredients
-  const [ingredients, setIngredients] = useState<Ingredient[]>(
-    recipe?.ingredients?.length
-      ? recipe.ingredients
-      : [
-          { id: '1', name: 'Mąka pszenna', amount: '500', unit: 'g', section: 'Ciasto' },
-          { id: '2', name: 'Ciepła woda', amount: '250', unit: 'ml', section: 'Ciasto' },
-        ]
-  );
-
-  // Steps
-  const [steps, setSteps] = useState<Step[]>(
-    recipe?.steps?.length
-      ? recipe.steps
-      : [
-          { id: '1', stepNumber: 1, instruction: 'Przygotuj składniki i oczyść warzywa.' },
-          { id: '2', stepNumber: 2, instruction: 'Gotuj na wolnym ogniu przez 20 minut.', timerMinutes: 20 },
-        ]
-  );
+  const [notes, setNotes] = useState('');
+  const [ingredients, setIngredients] = useState<Ingredient[]>([createEmptyIngredient()]);
+  const [steps, setSteps] = useState<Step[]>([createEmptyStep(1)]);
 
   // Available units list (g, ml, szt, łyżki, szklanki etc.)
   const [availableUnits, setAvailableUnits] = useState<string[]>(() => getAvailableUnits());
   const [showUnitsManager, setShowUnitsManager] = useState(false);
   const [customUnitInput, setCustomUnitInput] = useState('');
+
+  const [isProcessingImage, setIsProcessingImage] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  // Synchronize form fields every time the modal opens or the edited recipe changes
+  useEffect(() => {
+    if (!isOpen) return;
+
+    setErrorMsg('');
+    setNewGroupInput('');
+    setShowUnitsManager(false);
+    setCustomUnitInput('');
+    setAvailableUnits(getAvailableUnits());
+
+    if (recipe) {
+      setTitle(recipe.title || '');
+      setDescription(recipe.description || '');
+      setThumbnail(recipe.thumbnail || '');
+      setPrepTimeMinutes(recipe.prepTimeMinutes ?? 20);
+      setCookTimeMinutes(recipe.cookTimeMinutes ?? 30);
+      setServings(recipe.servings || 4);
+      setDifficulty(recipe.difficulty || 'Średni');
+      setSelectedGroups(recipe.groups?.length ? [...recipe.groups] : ['Ogólne']);
+      setNotes(recipe.notes || '');
+      setIngredients(
+        recipe.ingredients?.length
+          ? recipe.ingredients.map((ing) => ({ ...ing }))
+          : [createEmptyIngredient()]
+      );
+      setSteps(
+        recipe.steps?.length
+          ? recipe.steps.map((st, idx) => ({ ...st, stepNumber: idx + 1 }))
+          : [createEmptyStep(1)]
+      );
+    } else {
+      setTitle('');
+      setDescription('');
+      setThumbnail('');
+      setPrepTimeMinutes(20);
+      setCookTimeMinutes(30);
+      setServings(4);
+      setDifficulty('Średni');
+      setSelectedGroups([groups[0]?.name || 'Ogólne']);
+      setNotes('');
+      setIngredients([createEmptyIngredient()]);
+      setSteps([createEmptyStep(1)]);
+    }
+  }, [isOpen, recipe]);
 
   const handleAddNewCustomUnit = (unitName: string, targetIngredientIdx?: number) => {
     const clean = unitName.trim();
@@ -94,9 +138,6 @@ export const RecipeFormModal: React.FC<RecipeFormModalProps> = ({
     const updated = removeUnitFromList(unitToRemove, availableUnits);
     setAvailableUnits(updated);
   };
-
-  const [isProcessingImage, setIsProcessingImage] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
 
   if (!isOpen) return null;
 
