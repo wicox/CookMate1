@@ -18,6 +18,7 @@ import {
   BookmarkCheck,
   Flame,
   Check,
+  Trash2,
 } from 'lucide-react';
 import type { Recipe, Ingredient } from '../types/recipe';
 
@@ -25,6 +26,7 @@ interface RecipeDetailProps {
   recipe: Recipe;
   onBack: () => void;
   onEdit: (recipe: Recipe) => void;
+  onDelete: (recipe: Recipe) => void;
   onPrintA4: (recipe: Recipe) => void;
   onExportWord: (recipe: Recipe) => void;
   onExportJson: (recipe: Recipe) => void;
@@ -35,6 +37,7 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({
   recipe,
   onBack,
   onEdit,
+  onDelete,
   onPrintA4,
   onExportWord,
   onExportJson,
@@ -185,6 +188,15 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({
           >
             <Edit2 className="w-3.5 h-3.5 text-amber-400" />
             Edytuj
+          </button>
+
+          <button
+            onClick={() => onDelete(recipe)}
+            className="inline-flex items-center gap-1.5 text-xs font-medium bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-2 rounded-xl transition-colors shadow-xs"
+            title="Usuń ten przepis"
+          >
+            <Trash2 className="w-3.5 h-3.5 text-red-600" />
+            <span className="hidden sm:inline">Usuń</span>
           </button>
         </div>
       </div>

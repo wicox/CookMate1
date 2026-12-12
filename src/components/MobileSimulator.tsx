@@ -21,6 +21,8 @@ import {
   Sparkles,
   Tag,
   Check,
+  Edit2,
+  Trash2,
 } from 'lucide-react';
 import type { Recipe, RecipeGroup, ShoppingItem, Ingredient } from '../types/recipe';
 
@@ -42,6 +44,8 @@ interface MobileSimulatorProps {
   onPrintA4: (recipe: Recipe) => void;
   onExportWord: (recipe: Recipe) => void;
   onExportJson: (recipe: Recipe) => void;
+  onEditRecipe: (recipe: Recipe) => void;
+  onDeleteRecipe: (recipe: Recipe) => void;
   onAddIngredientsToShopping: (recipe: Recipe, ingredients: Ingredient[]) => void;
 }
 
@@ -63,11 +67,18 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
   onPrintA4,
   onExportWord,
   onExportJson,
+  onEditRecipe,
+  onDeleteRecipe,
   onAddIngredientsToShopping,
 }) => {
   const [mobileTab, setMobileTab] = useState<'recipes' | 'shopping' | 'groups'>('recipes');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedMobileRecipe, setSelectedMobileRecipe] = useState<Recipe | null>(null);
+  const [selectedMobileRecipeId, setSelectedMobileRecipeId] = useState<string | null>(null);
+  const selectedMobileRecipe = selectedMobileRecipeId
+    ? recipes.find((r) => r.id === selectedMobileRecipeId) || null
+    : null;
+  const setSelectedMobileRecipe = (rec: Recipe | null) =>
+    setSelectedMobileRecipeId(rec ? rec.id : null);
   const [mobileServings, setMobileServings] = useState<number>(4);
   const [checkedPrepIngredients, setCheckedPrepIngredients] = useState<Record<string, boolean>>({});
   const [completedSteps, setCompletedSteps] = useState<Record<string, boolean>>({});
@@ -184,6 +195,20 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
                       title="Pobierz Word"
                     >
                       <FileText className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => onEditRecipe(selectedMobileRecipe)}
+                      className="p-1.5 rounded-lg text-stone-700 hover:bg-stone-100"
+                      title="Edytuj przepis"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => onDeleteRecipe(selectedMobileRecipe)}
+                      className="p-1.5 rounded-lg text-red-600 hover:bg-red-50"
+                      title="Usuń przepis"
+                    >
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>

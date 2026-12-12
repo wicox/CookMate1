@@ -143,9 +143,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                   <button
                     onClick={() => {
                       setMenuOpen(false);
-                      if (confirm(`Czy na pewno chcesz usunąć przepis "${recipe.title}"?`)) {
-                        onDelete(recipe.id);
-                      }
+                      onDelete(recipe.id);
                     }}
                     className="w-full text-left px-3.5 py-2 hover:bg-red-50 text-red-600 flex items-center gap-2"
                   >
@@ -206,12 +204,36 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
             </span>
           </div>
 
-          <button
-            onClick={() => onSelect(recipe)}
-            className="text-amber-700 hover:text-amber-800 font-semibold text-xs flex items-center gap-1 hover:underline underline-offset-2"
-          >
-            Gotuj →
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onEdit(recipe);
+              }}
+              className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors"
+              title="Edytuj przepis"
+              aria-label="Edytuj przepis"
+            >
+              <Edit2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete(recipe.id);
+              }}
+              className="p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+              title="Usuń przepis"
+              aria-label="Usuń przepis"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => onSelect(recipe)}
+              className="text-amber-700 hover:text-amber-800 font-semibold text-xs flex items-center gap-1 hover:underline underline-offset-2 ml-1"
+            >
+              Gotuj →
+            </button>
+          </div>
         </div>
       </div>
     </div>

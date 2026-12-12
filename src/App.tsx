@@ -15,6 +15,8 @@ import {
   Tag,
   ArrowRight,
   CheckCircle2,
+  Trash2,
+  AlertTriangle,
 } from 'lucide-react';
 import type {
   Recipe,
@@ -105,6 +107,7 @@ export default function App() {
   const [isJsonSyncOpen, setIsJsonSyncOpen] = useState(false);
   const [isGroupsModalOpen, setIsGroupsModalOpen] = useState(false);
   const [isCompilationModalOpen, setIsCompilationModalOpen] = useState(false);
+  const [recipePendingDelete, setRecipePendingDelete] = useState<Recipe | null>(null);
 
   // Compilation Workflow State
   const [compilationReport, setCompilationReport] = useState<CompilationReport | null>(null);
@@ -203,11 +206,35 @@ export default function App() {
     }
   };
 
-  const handleDeleteRecipe = (recipeId: string) => {
-    setRecipes((prev) => prev.filter((r) => r.id !== recipeId));
-    if (selectedRecipe?.id === recipeId) {
+  const requestDeleteRecipeById = (recipeId: string) => {
+    const found = recipes.find((r) => r.id === recipeId);
+    if (found) {
+      setRecipePendingDelete(found);
+    }
+  };
+
+  const confirmDeleteRecipe = () => {
+    if (!recipePendingDelete) return;
+    const targetId = recipePendingDelete.id;
+    const nextRecipes = recipes.filter((r) => r.id !== targetId);
+    setRecipes(nextRecipes);
+
+    if (selectedRecipe?.id === targetId) {
       setSelectedRecipe(null);
       setCurrentTab('recipes');
+    }
+
+    if (editingRecipe?.id === targetId) {
+      setIsRecipeFormOpen(false);
+      setEditingRecipe(null);
+    }
+
+    setRecipePendingDelete(null);
+
+    if (autoCompileOnSync) {
+      setTimeout(() => {
+        triggerCompilation(nextRecipes, groups, shoppingList, 'recipe_save');
+      }, 50);
     }
   };
 
@@ -440,6 +467,8 @@ export default function App() {
             onPrintA4={handleOpenPrintA4}
             onExportWord={handleExportWord}
             onExportJson={handleExportJsonSingle}
+            onEditRecipe={handleEditRecipe}
+            onDeleteRecipe={(rec) => setRecipePendingDelete(rec)}
             onAddIngredientsToShopping={handleAddIngredientsToShopping}
           />
         ) : currentTab === 'shopping' ? (
@@ -462,6 +491,7 @@ export default function App() {
                 setCurrentTab('recipes');
               }}
               onEdit={handleEditRecipe}
+              onDelete={(rec) => setRecipePendingDelete(rec)}
               onPrintA4={handleOpenPrintA4}
               onExportWord={handleExportWord}
               onExportJson={handleExportJsonSingle}
@@ -642,7 +672,7 @@ export default function App() {
                       setCurrentTab('recipe-detail');
                     }}
                     onEdit={handleEditRecipe}
-                    onDelete={handleDeleteRecipe}
+                    onDelete={requestDeleteRecipeById}
                     onPrintA4={handleOpenPrintA4}
                     onExportWord={handleExportWord}
                     onAddAllToShopping={(rec) => handleAddIngredientsToShopping(rec, rec.ingredients)}
@@ -689,6 +719,7 @@ export default function App() {
           setEditingRecipe(null);
         }}
         onSave={handleSaveRecipe}
+        onDelete={(rec) => setRecipePendingDelete(rec)}
         onCreateGroup={handleCreateGroup}
       />
 
@@ -743,6 +774,58 @@ export default function App() {
           <div>
             <p className="font-semibold text-white">Workflow Kompilacji</p>
             <p className="text-[11px] text-stone-300">{compilationToast}</p>
+          </div>
+        </div>
+      )}
+
+      {/* In-App Delete Recipe Confirmation Modal */}
+      {recipePendingDelete && (
+        <div
+          className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-stone-950/60 backdrop-blur-xs p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-recipe-title"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white border border-stone-200 shadow-2xl overflow-hidden">
+            <div className="p-6">
+              <div className="flex items-start gap-4">
+                <div className="w-11 h-11 rounded-2xl bg-red-50 border border-red-100 text-red-600 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3
+                    id="delete-recipe-title"
+                    className="text-base font-bold text-stone-900"
+                  >
+                    Usunąć przepis?
+                  </h3>
+                  <p className="text-xs text-stone-600 mt-1.5 leading-relaxed">
+                    Czy na pewno chcesz trwale usunąć przepis{' '}
+                    <strong className="text-stone-900">
+                      „{recipePendingDelete.title}”
+                    </strong>
+                    ? Tej operacji nie można cofnąć.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="px-6 py-4 bg-stone-50 border-t border-stone-100 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setRecipePendingDelete(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-stone-700 bg-white border border-stone-200 hover:bg-stone-100 transition-colors"
+              >
+                Anuluj
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeleteRecipe}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 shadow-sm transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Usuń przepis
+              </button>
+            </div>
           </div>
         </div>
       )}

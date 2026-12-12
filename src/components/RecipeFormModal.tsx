@@ -28,6 +28,7 @@ interface RecipeFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (recipe: Recipe) => void;
+  onDelete?: (recipe: Recipe) => void;
   onCreateGroup?: (name: string) => void;
 }
 
@@ -51,6 +52,7 @@ export const RecipeFormModal: React.FC<RecipeFormModalProps> = ({
   isOpen,
   onClose,
   onSave,
+  onDelete,
   onCreateGroup,
 }) => {
   const isEditing = !!recipe;
@@ -786,20 +788,35 @@ export const RecipeFormModal: React.FC<RecipeFormModalProps> = ({
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-4 border-t border-stone-200 flex items-center justify-end gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 rounded-xl transition-colors"
-            >
-              Anuluj
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white rounded-xl shadow-xs transition-colors"
-            >
-              {isEditing ? 'Zapisz zmiany' : 'Zapisz przepis'}
-            </button>
+          <div className="pt-4 border-t border-stone-200 flex items-center justify-between gap-3">
+            <div>
+              {isEditing && recipe && onDelete && (
+                <button
+                  type="button"
+                  onClick={() => onDelete(recipe)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5 text-red-600" />
+                  Usuń przepis
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 rounded-xl transition-colors"
+              >
+                Anuluj
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white rounded-xl shadow-xs transition-colors"
+              >
+                {isEditing ? 'Zapisz zmiany' : 'Zapisz przepis'}
+              </button>
+            </div>
           </div>
         </form>
 
