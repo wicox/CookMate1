@@ -10,6 +10,9 @@ import {
   Edit2,
   Trash2,
   Utensils,
+  GripVertical,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import type { Recipe } from '../types/recipe';
 
@@ -21,6 +24,17 @@ interface RecipeCardProps {
   onPrintA4: (recipe: Recipe) => void;
   onExportWord: (recipe: Recipe) => void;
   onAddAllToShopping: (recipe: Recipe) => void;
+  canMovePrev?: boolean;
+  canMoveNext?: boolean;
+  onMovePrev?: () => void;
+  onMoveNext?: () => void;
+  isDragging?: boolean;
+  isDragOver?: boolean;
+  onDragStart?: (e: React.DragEvent<HTMLDivElement>) => void;
+  onDragOver?: (e: React.DragEvent<HTMLDivElement>) => void;
+  onDragLeave?: () => void;
+  onDrop?: (e: React.DragEvent<HTMLDivElement>) => void;
+  onDragEnd?: () => void;
 }
 
 export const RecipeCard: React.FC<RecipeCardProps> = ({
@@ -31,12 +45,37 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   onPrintA4,
   onExportWord,
   onAddAllToShopping,
+  canMovePrev = false,
+  canMoveNext = false,
+  onMovePrev,
+  onMoveNext,
+  isDragging = false,
+  isDragOver = false,
+  onDragStart,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  onDragEnd,
 }) => {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const totalTime = (recipe.prepTimeMinutes || 0) + (recipe.cookTimeMinutes || 0);
 
   return (
-    <div className="group relative bg-white rounded-2xl border border-stone-200/90 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col overflow-hidden">
+    <div
+      draggable={!!onDragStart}
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+      onDragEnd={onDragEnd}
+      className={`group relative bg-white rounded-2xl border shadow-sm hover:shadow-md transition-all duration-200 flex flex-col overflow-hidden ${
+        isDragging
+          ? 'opacity-45 scale-[0.98] border-amber-400'
+          : isDragOver
+          ? 'border-amber-500 ring-2 ring-amber-500/40 shadow-lg scale-[1.01]'
+          : 'border-stone-200/90'
+      }`}
+    >
       {/* Thumbnail Area */}
       <div
         onClick={() => onSelect(recipe)}
@@ -53,6 +92,53 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           <div className="w-full h-full flex flex-col items-center justify-center text-stone-400 bg-stone-100">
             <Utensils className="w-10 h-10 stroke-1 mb-2" />
             <span className="text-xs font-medium">Brak zdjęcia</span>
+          </div>
+        )}
+
+        {/* Top-Left Drag & Reorder Controls */}
+        {(onDragStart || onMovePrev || onMoveNext) && (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="absolute top-3 left-3 z-10 flex items-center gap-0.5 rounded-full bg-stone-900/70 backdrop-blur-sm px-1.5 py-1 text-white shadow-md"
+          >
+            {onDragStart && (
+              <span
+                className="p-0.5 text-stone-300 hover:text-white cursor-grab active:cursor-grabbing"
+                title="Przeciągnij przepis, aby zmienić kolejność lub przenieść do grupy"
+              >
+                <GripVertical className="w-3.5 h-3.5" />
+              </span>
+            )}
+            {onMovePrev && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onMovePrev();
+                }}
+                disabled={!canMovePrev}
+                className="p-0.5 rounded-full hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                title="Przesuń przepis wcześniej"
+                aria-label="Przesuń przepis wcześniej"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {onMoveNext && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onMoveNext();
+                }}
+                disabled={!canMoveNext}
+                className="p-0.5 rounded-full hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                title="Przesuń przepis później"
+                aria-label="Przesuń przepis później"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         )}
 
@@ -128,6 +214,36 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                   </button>
 
                   <div className="h-px bg-stone-100 my-1" />
+
+                  {(onMovePrev || onMoveNext) && (
+                    <>
+                      <button
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onMovePrev?.();
+                        }}
+                        disabled={!canMovePrev}
+                        className="w-full text-left px-3.5 py-2 hover:bg-amber-50 hover:text-amber-900 disabled:opacity-40 disabled:pointer-events-none flex items-center gap-2"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5 text-stone-500" />
+                        Przesuń wcześniej
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onMoveNext?.();
+                        }}
+                        disabled={!canMoveNext}
+                        className="w-full text-left px-3.5 py-2 hover:bg-amber-50 hover:text-amber-900 disabled:opacity-40 disabled:pointer-events-none flex items-center gap-2"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5 text-stone-500" />
+                        Przesuń później
+                      </button>
+
+                      <div className="h-px bg-stone-100 my-1" />
+                    </>
+                  )}
 
                   <button
                     onClick={() => {

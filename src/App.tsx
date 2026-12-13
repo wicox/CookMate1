@@ -17,6 +17,9 @@ import {
   CheckCircle2,
   Trash2,
   AlertTriangle,
+  GripVertical,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import type {
   Recipe,
@@ -108,6 +111,13 @@ export default function App() {
   const [isGroupsModalOpen, setIsGroupsModalOpen] = useState(false);
   const [isCompilationModalOpen, setIsCompilationModalOpen] = useState(false);
   const [recipePendingDelete, setRecipePendingDelete] = useState<Recipe | null>(null);
+
+  // Drag & Reorder state
+  const [draggedRecipeId, setDraggedRecipeId] = useState<string | null>(null);
+  const [dragOverRecipeId, setDragOverRecipeId] = useState<string | null>(null);
+  const [draggedGroupId, setDraggedGroupId] = useState<string | null>(null);
+  const [dragOverGroupId, setDragOverGroupId] = useState<string | null>(null);
+  const [moveToast, setMoveToast] = useState<string | null>(null);
 
   // Compilation Workflow State
   const [compilationReport, setCompilationReport] = useState<CompilationReport | null>(null);
@@ -270,6 +280,105 @@ export default function App() {
     if (selectedGroup === groupName) {
       setSelectedGroup('all');
     }
+  };
+
+  const showQuickMoveToast = (message: string) => {
+    setMoveToast(message);
+    setTimeout(() => setMoveToast(null), 2600);
+  };
+
+  const handleReorderGroups = (fromGroupId: string, toGroupId: string) => {
+    if (fromGroupId === toGroupId) return;
+    setGroups((prev) => {
+      const fromIndex = prev.findIndex((g) => g.id === fromGroupId);
+      const toIndex = prev.findIndex((g) => g.id === toGroupId);
+      if (fromIndex < 0 || toIndex < 0) return prev;
+      const updated = [...prev];
+      const [moved] = updated.splice(fromIndex, 1);
+      updated.splice(toIndex, 0, moved);
+      return updated;
+    });
+  };
+
+  const handleMoveGroup = (groupId: string, direction: 'up' | 'down') => {
+    setGroups((prev) => {
+      const idx = prev.findIndex((g) => g.id === groupId);
+      if (idx < 0) return prev;
+      const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+      if (targetIdx < 0 || targetIdx >= prev.length) return prev;
+      const updated = [...prev];
+      const [moved] = updated.splice(idx, 1);
+      updated.splice(targetIdx, 0, moved);
+      return updated;
+    });
+  };
+
+  const handleReorderRecipes = (fromRecipeId: string, toRecipeId: string) => {
+    if (fromRecipeId === toRecipeId) return;
+    setRecipes((prev) => {
+      const fromIndex = prev.findIndex((r) => r.id === fromRecipeId);
+      const toIndex = prev.findIndex((r) => r.id === toRecipeId);
+      if (fromIndex < 0 || toIndex < 0) return prev;
+      const updated = [...prev];
+      const [moved] = updated.splice(fromIndex, 1);
+      updated.splice(toIndex, 0, moved);
+      return updated;
+    });
+  };
+
+  const handleMoveRecipe = (
+    recipeId: string,
+    direction: 'up' | 'down' | 'prev' | 'next',
+    visibleList?: Recipe[]
+  ) => {
+    const offset = direction === 'up' || direction === 'prev' ? -1 : 1;
+    const list = visibleList && visibleList.length > 0 ? visibleList : recipes;
+    const currentIdx = list.findIndex((r) => r.id === recipeId);
+    if (currentIdx < 0) return;
+    const targetIdx = currentIdx + offset;
+    if (targetIdx < 0 || targetIdx >= list.length) return;
+    const targetRecipeId = list[targetIdx].id;
+    handleReorderRecipes(recipeId, targetRecipeId);
+  };
+
+  const handleDropRecipeOnGroup = (recipeId: string, targetGroupName: string) => {
+    const targetRecipe = recipes.find((r) => r.id === recipeId);
+    if (!targetRecipe) return;
+
+    const isFilteredMove =
+      selectedGroup !== 'all' && selectedGroup !== targetGroupName;
+
+    setRecipes((prev) =>
+      prev.map((r) => {
+        if (r.id !== recipeId) return r;
+        let nextGroups = r.groups.includes(targetGroupName)
+          ? [...r.groups]
+          : [...r.groups, targetGroupName];
+        if (isFilteredMove) {
+          nextGroups = nextGroups.filter((g) => g !== selectedGroup);
+        }
+        return { ...r, groups: nextGroups };
+      })
+    );
+
+    if (selectedRecipe?.id === recipeId) {
+      setSelectedRecipe((prev) => {
+        if (!prev) return prev;
+        let nextGroups = prev.groups.includes(targetGroupName)
+          ? [...prev.groups]
+          : [...prev.groups, targetGroupName];
+        if (isFilteredMove) {
+          nextGroups = nextGroups.filter((g) => g !== selectedGroup);
+        }
+        return { ...prev, groups: nextGroups };
+      });
+    }
+
+    showQuickMoveToast(
+      isFilteredMove
+        ? `Przeniesiono „${targetRecipe.title}” do grupy „${targetGroupName}”`
+        : `Dodano „${targetRecipe.title}” do grupy „${targetGroupName}”`
+    );
   };
 
   // Shopping List Handlers
@@ -469,6 +578,8 @@ export default function App() {
             onExportJson={handleExportJsonSingle}
             onEditRecipe={handleEditRecipe}
             onDeleteRecipe={(rec) => setRecipePendingDelete(rec)}
+            onMoveRecipe={(id, dir, visible) => handleMoveRecipe(id, dir, visible)}
+            onMoveGroup={handleMoveGroup}
             onAddIngredientsToShopping={handleAddIngredientsToShopping}
           />
         ) : currentTab === 'shopping' ? (
@@ -576,7 +687,10 @@ export default function App() {
                 </div>
 
                 {/* Filter info */}
-                <div className="flex items-center gap-2 text-xs text-stone-500 justify-end">
+                <div className="flex items-center gap-3 text-xs text-stone-500 justify-end flex-wrap">
+                  <span className="text-[11px] text-stone-400 hidden sm:inline">
+                    Przeciągnij karty lub grupy albo użyj strzałek, aby zmienić kolejność
+                  </span>
                   <span className="font-medium">
                     Znaleziono: <strong className="text-stone-900">{filteredRecipes.length}</strong> {filteredRecipes.length === 1 ? 'przepis' : 'przepisów'}
                   </span>
@@ -587,7 +701,7 @@ export default function App() {
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
                 <button
                   onClick={() => setSelectedGroup('all')}
-                  className={`px-3.5 py-1.5 rounded-xl font-medium transition-all shrink-0 ${
+                  className={`px-3.5 py-1.5 rounded-xl font-medium transition-all shrink-0 whitespace-nowrap ${
                     selectedGroup === 'all'
                       ? 'bg-amber-600 text-white shadow-xs'
                       : 'bg-white text-stone-600 border border-stone-200 hover:border-stone-300'
@@ -599,17 +713,67 @@ export default function App() {
                 {groups.map((group) => {
                   const count = recipes.filter((r) => r.groups.includes(group.name)).length;
                   const isSelected = selectedGroup === group.name;
+                  const isDraggingThisGroup = draggedGroupId === group.id;
+                  const isGroupDropTarget = dragOverGroupId === group.id;
 
                   return (
                     <button
                       key={group.id}
+                      draggable
+                      onDragStart={(e) => {
+                        setDraggedGroupId(group.id);
+                        setDraggedRecipeId(null);
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', `group:${group.id}`);
+                      }}
+                      onDragOver={(e) => {
+                        if (draggedGroupId || draggedRecipeId) {
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = 'move';
+                          if (dragOverGroupId !== group.id) {
+                            setDragOverGroupId(group.id);
+                          }
+                        }
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverGroupId === group.id) {
+                          setDragOverGroupId(null);
+                        }
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (draggedGroupId && draggedGroupId !== group.id) {
+                          handleReorderGroups(draggedGroupId, group.id);
+                        } else if (draggedRecipeId) {
+                          handleDropRecipeOnGroup(draggedRecipeId, group.name);
+                        }
+                        setDraggedGroupId(null);
+                        setDraggedRecipeId(null);
+                        setDragOverGroupId(null);
+                      }}
+                      onDragEnd={() => {
+                        setDraggedGroupId(null);
+                        setDragOverGroupId(null);
+                      }}
                       onClick={() => setSelectedGroup(group.name)}
-                      className={`px-3.5 py-1.5 rounded-xl font-medium transition-all shrink-0 flex items-center gap-1.5 ${
-                        isSelected
+                      title="Kliknij, aby filtrować. Przeciągnij grupę, aby zmienić kolejność, lub upuść tu przepis."
+                      className={`group/tab px-3 py-1.5 rounded-xl font-medium transition-all shrink-0 whitespace-nowrap flex items-center gap-1.5 ${
+                        isDraggingThisGroup
+                          ? 'opacity-45 scale-95'
+                          : isGroupDropTarget && draggedRecipeId
+                          ? 'bg-emerald-50 text-emerald-900 border border-emerald-500 ring-2 ring-emerald-500/40'
+                          : isGroupDropTarget && draggedGroupId !== group.id
+                          ? 'ring-2 ring-amber-500 border border-amber-500'
+                          : isSelected
                           ? 'bg-amber-600 text-white shadow-xs'
                           : 'bg-white text-stone-600 border border-stone-200 hover:border-stone-300'
                       }`}
                     >
+                      <GripVertical
+                        className={`w-3 h-3 cursor-grab active:cursor-grabbing shrink-0 ${
+                          isSelected ? 'text-amber-200' : 'text-stone-300 group-hover/tab:text-stone-500'
+                        }`}
+                      />
                       <span>{group.icon || '📁'}</span>
                       <span>{group.name}</span>
                       <span className={`text-[10px] tabular-nums ${isSelected ? 'text-amber-100' : 'text-stone-400'}`}>
@@ -619,9 +783,39 @@ export default function App() {
                   );
                 })}
 
+                {selectedGroup !== 'all' && (() => {
+                  const activeIdx = groups.findIndex((g) => g.name === selectedGroup);
+                  const activeGroup = activeIdx >= 0 ? groups[activeIdx] : null;
+                  if (!activeGroup) return null;
+                  return (
+                    <div className="flex items-center gap-0.5 bg-white border border-stone-200 rounded-xl p-0.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleMoveGroup(activeGroup.id, 'up')}
+                        disabled={activeIdx === 0}
+                        className="p-1 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                        title={`Przesuń grupę „${activeGroup.name}” w lewo`}
+                        aria-label="Przesuń wybraną grupę w lewo"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMoveGroup(activeGroup.id, 'down')}
+                        disabled={activeIdx === groups.length - 1}
+                        className="p-1 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                        title={`Przesuń grupę „${activeGroup.name}” w prawo`}
+                        aria-label="Przesuń wybraną grupę w prawo"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  );
+                })()}
+
                 <button
                   onClick={() => setIsGroupsModalOpen(true)}
-                  className="px-2.5 py-1.5 rounded-xl text-amber-700 hover:bg-amber-50 font-semibold transition-colors shrink-0 flex items-center gap-1"
+                  className="px-2.5 py-1.5 rounded-xl text-amber-700 hover:bg-amber-50 font-semibold transition-colors shrink-0 whitespace-nowrap flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Nowa grupa
@@ -663,7 +857,7 @@ export default function App() {
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {filteredRecipes.map((recipe) => (
+                {filteredRecipes.map((recipe, idx) => (
                   <RecipeCard
                     key={recipe.id}
                     recipe={recipe}
@@ -676,6 +870,44 @@ export default function App() {
                     onPrintA4={handleOpenPrintA4}
                     onExportWord={handleExportWord}
                     onAddAllToShopping={(rec) => handleAddIngredientsToShopping(rec, rec.ingredients)}
+                    canMovePrev={idx > 0}
+                    canMoveNext={idx < filteredRecipes.length - 1}
+                    onMovePrev={() => handleMoveRecipe(recipe.id, 'prev', filteredRecipes)}
+                    onMoveNext={() => handleMoveRecipe(recipe.id, 'next', filteredRecipes)}
+                    isDragging={draggedRecipeId === recipe.id}
+                    isDragOver={dragOverRecipeId === recipe.id && draggedRecipeId !== recipe.id}
+                    onDragStart={(e) => {
+                      setDraggedRecipeId(recipe.id);
+                      setDraggedGroupId(null);
+                      e.dataTransfer.effectAllowed = 'move';
+                      e.dataTransfer.setData('text/plain', `recipe:${recipe.id}`);
+                    }}
+                    onDragOver={(e) => {
+                      if (!draggedRecipeId) return;
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'move';
+                      if (dragOverRecipeId !== recipe.id) {
+                        setDragOverRecipeId(recipe.id);
+                      }
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverRecipeId === recipe.id) {
+                        setDragOverRecipeId(null);
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (draggedRecipeId && draggedRecipeId !== recipe.id) {
+                        handleReorderRecipes(draggedRecipeId, recipe.id);
+                      }
+                      setDraggedRecipeId(null);
+                      setDragOverRecipeId(null);
+                    }}
+                    onDragEnd={() => {
+                      setDraggedRecipeId(null);
+                      setDragOverRecipeId(null);
+                      setDragOverGroupId(null);
+                    }}
                   />
                 ))}
               </div>
@@ -748,6 +980,8 @@ export default function App() {
         onClose={() => setIsGroupsModalOpen(false)}
         onCreateGroup={handleCreateGroup}
         onDeleteGroup={handleDeleteGroup}
+        onMoveGroup={handleMoveGroup}
+        onReorderGroups={handleReorderGroups}
         onSelectGroupFilter={(grpName) => {
           setSelectedGroup(grpName);
           setCurrentTab('recipes');
@@ -764,6 +998,14 @@ export default function App() {
         autoCompileOnSync={autoCompileOnSync}
         onToggleAutoCompile={setAutoCompileOnSync}
       />
+
+      {/* Floating Quick Move Toast */}
+      {moveToast && (
+        <div className="no-print fixed bottom-6 right-6 z-50 bg-stone-900/95 backdrop-blur-md text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 border border-stone-700/80 text-xs animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span>{moveToast}</span>
+        </div>
+      )}
 
       {/* Floating Compilation Toast Notification */}
       {compilationToast && (

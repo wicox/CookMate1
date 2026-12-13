@@ -23,6 +23,8 @@ import {
   Check,
   Edit2,
   Trash2,
+  ChevronUp,
+  ChevronDown,
 } from 'lucide-react';
 import type { Recipe, RecipeGroup, ShoppingItem, Ingredient } from '../types/recipe';
 
@@ -46,6 +48,8 @@ interface MobileSimulatorProps {
   onExportJson: (recipe: Recipe) => void;
   onEditRecipe: (recipe: Recipe) => void;
   onDeleteRecipe: (recipe: Recipe) => void;
+  onMoveRecipe: (recipeId: string, direction: 'up' | 'down', visibleList: Recipe[]) => void;
+  onMoveGroup: (groupId: string, direction: 'up' | 'down') => void;
   onAddIngredientsToShopping: (recipe: Recipe, ingredients: Ingredient[]) => void;
 }
 
@@ -69,6 +73,8 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
   onExportJson,
   onEditRecipe,
   onDeleteRecipe,
+  onMoveRecipe,
+  onMoveGroup,
   onAddIngredientsToShopping,
 }) => {
   const [mobileTab, setMobileTab] = useState<'recipes' | 'shopping' | 'groups'>('recipes');
@@ -411,7 +417,7 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
 
                 {/* Mobile Recipe Cards */}
                 <div className="space-y-3">
-                  {filteredRecipes.map((rec) => (
+                  {filteredRecipes.map((rec, idx) => (
                     <div
                       key={rec.id}
                       onClick={() => handleOpenDetail(rec)}
@@ -432,6 +438,38 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
                         <span className="absolute bottom-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded bg-black/60 text-white backdrop-blur-xs">
                           {rec.groups[0] || 'Książka'}
                         </span>
+
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="absolute top-2 right-2 flex items-center gap-0.5 bg-stone-900/70 backdrop-blur-xs text-white rounded-full p-0.5 shadow-sm"
+                        >
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onMoveRecipe(rec.id, 'up', filteredRecipes);
+                            }}
+                            disabled={idx === 0}
+                            className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none"
+                            title="Przesuń przepis wyżej"
+                            aria-label="Przesuń przepis wyżej"
+                          >
+                            <ChevronUp className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onMoveRecipe(rec.id, 'down', filteredRecipes);
+                            }}
+                            disabled={idx === filteredRecipes.length - 1}
+                            className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none"
+                            title="Przesuń przepis niżej"
+                            aria-label="Przesuń przepis niżej"
+                          >
+                            <ChevronDown className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
 
                       <div className="p-3">
@@ -554,7 +592,7 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
                 </div>
 
                 <div className="space-y-2">
-                  {groups.map((grp) => {
+                  {groups.map((grp, idx) => {
                     const count = recipes.filter((r) => r.groups.includes(grp.name)).length;
                     return (
                       <div
@@ -565,14 +603,39 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
                         }}
                         className="flex items-center justify-between p-3 bg-white rounded-2xl border border-stone-200 cursor-pointer active:bg-amber-50"
                       >
-                        <div className="flex items-center gap-3">
-                          <span className="text-xl">{grp.icon || '📁'}</span>
-                          <div>
-                            <h4 className="text-xs font-bold text-stone-900">{grp.name}</h4>
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="text-xl shrink-0">{grp.icon || '📁'}</span>
+                          <div className="min-w-0">
+                            <h4 className="text-xs font-bold text-stone-900 truncate">{grp.name}</h4>
                             <span className="text-[10px] text-stone-500">{count} przepisów</span>
                           </div>
                         </div>
-                        <ChevronRight className="w-4 h-4 text-stone-400" />
+                        <div
+                          className="flex items-center gap-0.5 shrink-0"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => onMoveGroup(grp.id, 'up')}
+                            disabled={idx === 0}
+                            className="w-8 h-8 flex items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none"
+                            title="Przesuń grupę wyżej"
+                            aria-label="Przesuń grupę wyżej"
+                          >
+                            <ChevronUp className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onMoveGroup(grp.id, 'down')}
+                            disabled={idx === groups.length - 1}
+                            className="w-8 h-8 flex items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none"
+                            title="Przesuń grupę niżej"
+                            aria-label="Przesuń grupę niżej"
+                          >
+                            <ChevronDown className="w-4 h-4" />
+                          </button>
+                          <ChevronRight className="w-4 h-4 text-stone-400 ml-0.5" />
+                        </div>
                       </div>
                     );
                   })}

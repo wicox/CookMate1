@@ -8,6 +8,9 @@ import {
   Check,
   Edit2,
   BookOpen,
+  GripVertical,
+  ChevronUp,
+  ChevronDown,
 } from 'lucide-react';
 import type { RecipeGroup, Recipe } from '../types/recipe';
 
@@ -19,6 +22,8 @@ interface GroupManagerProps {
   onCreateGroup: (name: string, icon?: string, description?: string) => void;
   onDeleteGroup: (groupId: string, groupName: string) => void;
   onSelectGroupFilter: (groupName: string) => void;
+  onMoveGroup: (groupId: string, direction: 'up' | 'down') => void;
+  onReorderGroups: (fromGroupId: string, toGroupId: string) => void;
 }
 
 export const GroupManager: React.FC<GroupManagerProps> = ({
@@ -29,10 +34,15 @@ export const GroupManager: React.FC<GroupManagerProps> = ({
   onCreateGroup,
   onDeleteGroup,
   onSelectGroupFilter,
+  onMoveGroup,
+  onReorderGroups,
 }) => {
   const [newGroupName, setNewGroupName] = useState('');
   const [newGroupIcon, setNewGroupIcon] = useState('🍲');
   const [newGroupDesc, setNewGroupDesc] = useState('');
+  const [draggedGroupId, setDraggedGroupId] = useState<string | null>(null);
+  const [dragOverGroupId, setDragOverGroupId] = useState<string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -52,10 +62,10 @@ export const GroupManager: React.FC<GroupManagerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-stone-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
-      <div className="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col">
+      <div className="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[90vh]">
         
         {/* Header */}
-        <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50/80">
+        <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50/80 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
               <FolderHeart className="w-5 h-5 text-amber-700" />
@@ -65,7 +75,7 @@ export const GroupManager: React.FC<GroupManagerProps> = ({
                 Grupy i Kolekcje Przepisów
               </h2>
               <p className="text-[11px] text-stone-500">
-                Organizuj przepisy np. w grupy „Wigilia”, „Szybki obiad” itp.
+                Organizuj przepisy i przesuwaj kolejność grup na pasku.
               </p>
             </div>
           </div>
@@ -79,7 +89,7 @@ export const GroupManager: React.FC<GroupManagerProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="p-6 space-y-6">
+        <div className="p-6 space-y-6 overflow-y-auto">
           
           {/* Create new group */}
           <form onSubmit={handleCreate} className="p-4 bg-stone-50 rounded-2xl border border-stone-200">
@@ -133,68 +143,161 @@ export const GroupManager: React.FC<GroupManagerProps> = ({
 
           {/* Existing Groups List */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-stone-600 mb-3">
-              Twoje grupy ({groups.length})
-            </h3>
+            <div className="flex items-center justify-between mb-3 gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-stone-600">
+                Twoje grupy ({groups.length})
+              </h3>
+              <span className="text-[11px] text-stone-400">
+                Przeciągnij lub użyj strzałek, aby przesunąć
+              </span>
+            </div>
 
             <div className="space-y-2">
-              {groups.map((group) => {
+              {groups.map((group, idx) => {
                 const count = getRecipeCountForGroup(group.name);
+                const isDragging = draggedGroupId === group.id;
+                const isDragOver = dragOverGroupId === group.id && draggedGroupId !== group.id;
 
                 return (
                   <div
                     key={group.id}
-                    className="flex items-center justify-between p-3 rounded-2xl bg-white border border-stone-200 hover:border-amber-300 transition-all group"
+                    draggable
+                    onDragStart={(e) => {
+                      setDraggedGroupId(group.id);
+                      e.dataTransfer.effectAllowed = 'move';
+                      e.dataTransfer.setData('text/plain', group.id);
+                    }}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'move';
+                      if (dragOverGroupId !== group.id) {
+                        setDragOverGroupId(group.id);
+                      }
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverGroupId === group.id) {
+                        setDragOverGroupId(null);
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (draggedGroupId && draggedGroupId !== group.id) {
+                        onReorderGroups(draggedGroupId, group.id);
+                      }
+                      setDraggedGroupId(null);
+                      setDragOverGroupId(null);
+                    }}
+                    onDragEnd={() => {
+                      setDraggedGroupId(null);
+                      setDragOverGroupId(null);
+                    }}
+                    className={`flex items-center justify-between p-3 rounded-2xl bg-white border transition-all group ${
+                      isDragging
+                        ? 'opacity-45 border-amber-400 scale-[0.99]'
+                        : isDragOver
+                        ? 'border-amber-500 ring-2 ring-amber-500/30 bg-amber-50/40'
+                        : 'border-stone-200 hover:border-amber-300'
+                    }`}
                   >
-                    <div
-                      onClick={() => {
-                        onSelectGroupFilter(group.name);
-                        onClose();
-                      }}
-                      className="flex items-center gap-3 cursor-pointer flex-1"
-                    >
-                      <span className="text-xl w-8 h-8 rounded-lg bg-stone-100 flex items-center justify-center">
-                        {group.icon || '📁'}
+                    <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                      <span
+                        className="p-1 text-stone-300 hover:text-stone-600 cursor-grab active:cursor-grabbing shrink-0"
+                        title="Przeciągnij grupę, aby zmienić kolejność"
+                      >
+                        <GripVertical className="w-4 h-4" />
                       </span>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-xs sm:text-sm font-semibold text-stone-900 group-hover:text-amber-700 transition-colors">
-                            {group.name}
-                          </h4>
-                          <span className="text-[11px] px-2 py-0.2 rounded-full bg-stone-100 text-stone-600 tabular-nums">
-                            {count} {count === 1 ? 'przepis' : count > 1 && count < 5 ? 'przepisy' : 'przepisów'}
-                          </span>
+
+                      <div
+                        onClick={() => {
+                          onSelectGroupFilter(group.name);
+                          onClose();
+                        }}
+                        className="flex items-center gap-3 cursor-pointer flex-1 min-w-0"
+                      >
+                        <span className="text-xl w-8 h-8 rounded-lg bg-stone-100 flex items-center justify-center shrink-0">
+                          {group.icon || '📁'}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <h4 className="text-xs sm:text-sm font-semibold text-stone-900 group-hover:text-amber-700 transition-colors truncate">
+                              {group.name}
+                            </h4>
+                            <span className="text-[11px] text-stone-500 tabular-nums shrink-0">
+                              · {count} {count === 1 ? 'przepis' : count > 1 && count < 5 ? 'przepisy' : 'przepisów'}
+                            </span>
+                          </div>
+                          {group.description && (
+                            <p className="text-[11px] text-stone-500 line-clamp-1">
+                              {group.description}
+                            </p>
+                          )}
                         </div>
-                        {group.description && (
-                          <p className="text-[11px] text-stone-500 line-clamp-1">
-                            {group.description}
-                          </p>
-                        )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 shrink-0 ml-2">
+                      <button
+                        type="button"
+                        onClick={() => onMoveGroup(group.id, 'up')}
+                        disabled={idx === 0}
+                        className="p-1.5 text-stone-400 hover:text-stone-800 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none rounded-lg transition-colors"
+                        title="Przesuń grupę w górę"
+                        aria-label="Przesuń grupę w górę"
+                      >
+                        <ChevronUp className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onMoveGroup(group.id, 'down')}
+                        disabled={idx === groups.length - 1}
+                        className="p-1.5 text-stone-400 hover:text-stone-800 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none rounded-lg transition-colors"
+                        title="Przesuń grupę w dół"
+                        aria-label="Przesuń grupę w dół"
+                      >
+                        <ChevronDown className="w-4 h-4" />
+                      </button>
+
                       <button
                         onClick={() => {
                           onSelectGroupFilter(group.name);
                           onClose();
                         }}
-                        className="px-2.5 py-1 text-[11px] font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-lg transition-colors"
+                        className="px-2.5 py-1 text-[11px] font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-lg transition-colors ml-1"
                       >
-                        Pokaż przepisy
+                        Pokaż
                       </button>
 
-                      <button
-                        onClick={() => {
-                          if (confirm(`Czy na pewno chcesz usunąć grupę "${group.name}"?`)) {
-                            onDeleteGroup(group.id, group.name);
-                          }
-                        }}
-                        className="p-1.5 text-stone-300 hover:text-red-600 rounded-lg transition-colors"
-                        title="Usuń grupę"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      {pendingDeleteId === group.id ? (
+                        <div className="flex items-center gap-1 ml-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onDeleteGroup(group.id, group.name);
+                              setPendingDeleteId(null);
+                            }}
+                            className="px-2 py-1 text-[11px] font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
+                          >
+                            Usuń
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPendingDeleteId(null)}
+                            className="px-2 py-1 text-[11px] font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-lg transition-colors"
+                          >
+                            Nie
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteId(group.id)}
+                          className="p-1.5 text-stone-300 hover:text-red-600 rounded-lg transition-colors"
+                          title="Usuń grupę"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
