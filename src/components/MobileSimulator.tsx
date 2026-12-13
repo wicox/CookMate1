@@ -50,6 +50,7 @@ interface MobileSimulatorProps {
   onDeleteRecipe: (recipe: Recipe) => void;
   onMoveRecipe: (recipeId: string, direction: 'up' | 'down', visibleList: Recipe[]) => void;
   onMoveGroup: (groupId: string, direction: 'up' | 'down') => void;
+  onEditGroup: (group: RecipeGroup) => void;
   onAddIngredientsToShopping: (recipe: Recipe, ingredients: Ingredient[]) => void;
 }
 
@@ -75,6 +76,7 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
   onDeleteRecipe,
   onMoveRecipe,
   onMoveGroup,
+  onEditGroup,
   onAddIngredientsToShopping,
 }) => {
   const [mobileTab, setMobileTab] = useState<'recipes' | 'shopping' | 'groups'>('recipes');
@@ -633,6 +635,15 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
                             aria-label="Przesuń grupę niżej"
                           >
                             <ChevronDown className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onEditGroup(grp)}
+                            className="w-8 h-8 flex items-center justify-center rounded-lg text-stone-500 hover:text-amber-700 hover:bg-amber-50"
+                            title="Edytuj nazwę grupy"
+                            aria-label="Edytuj nazwę grupy"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <ChevronRight className="w-4 h-4 text-stone-400 ml-0.5" />
                         </div>

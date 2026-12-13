@@ -20,6 +20,7 @@ import {
   GripVertical,
   ChevronLeft,
   ChevronRight,
+  Edit2,
 } from 'lucide-react';
 import type {
   Recipe,
@@ -109,6 +110,7 @@ export default function App() {
   const [recipeForPrint, setRecipeForPrint] = useState<Recipe | null>(null);
   const [isJsonSyncOpen, setIsJsonSyncOpen] = useState(false);
   const [isGroupsModalOpen, setIsGroupsModalOpen] = useState(false);
+  const [initialEditGroupId, setInitialEditGroupId] = useState<string | null>(null);
   const [isCompilationModalOpen, setIsCompilationModalOpen] = useState(false);
   const [recipePendingDelete, setRecipePendingDelete] = useState<Recipe | null>(null);
 
@@ -266,6 +268,59 @@ export default function App() {
       description,
     };
     setGroups((prev) => [...prev, newGroup]);
+  };
+
+  const handleUpdateGroup = (
+    groupId: string,
+    updates: { name: string; icon?: string; description?: string }
+  ) => {
+    const cleanName = updates.name.trim();
+    if (!cleanName) return;
+
+    const existing = groups.find((g) => g.id === groupId);
+    if (!existing) return;
+
+    const duplicate = groups.some(
+      (g) => g.id !== groupId && g.name.toLowerCase() === cleanName.toLowerCase()
+    );
+    if (duplicate) return;
+
+    const oldName = existing.name;
+
+    setGroups((prev) =>
+      prev.map((g) =>
+        g.id === groupId
+          ? {
+              ...g,
+              name: cleanName,
+              icon: updates.icon ?? g.icon,
+              description: updates.description ?? g.description,
+            }
+          : g
+      )
+    );
+
+    if (oldName !== cleanName) {
+      setRecipes((prev) =>
+        prev.map((r) => {
+          if (!r.groups.includes(oldName)) return r;
+          const mapped = r.groups.map((grp) => (grp === oldName ? cleanName : grp));
+          return { ...r, groups: Array.from(new Set(mapped)) };
+        })
+      );
+
+      setSelectedRecipe((prev) => {
+        if (!prev || !prev.groups.includes(oldName)) return prev;
+        const mapped = prev.groups.map((grp) => (grp === oldName ? cleanName : grp));
+        return { ...prev, groups: Array.from(new Set(mapped)) };
+      });
+
+      if (selectedGroup === oldName) {
+        setSelectedGroup(cleanName);
+      }
+    }
+
+    showQuickMoveToast(`Zaktualizowano grupę „${cleanName}”`);
   };
 
   const handleDeleteGroup = (groupId: string, groupName: string) => {
@@ -564,7 +619,10 @@ export default function App() {
               setIsRecipeFormOpen(true);
             }}
             onOpenJsonSync={() => setIsJsonSyncOpen(true)}
-            onOpenGroups={() => setIsGroupsModalOpen(true)}
+            onOpenGroups={() => {
+              setInitialEditGroupId(null);
+              setIsGroupsModalOpen(true);
+            }}
             onSelectRecipe={(rec) => {
               setSelectedRecipe(rec);
               setCurrentTab('recipe-detail');
@@ -580,6 +638,10 @@ export default function App() {
             onDeleteRecipe={(rec) => setRecipePendingDelete(rec)}
             onMoveRecipe={(id, dir, visible) => handleMoveRecipe(id, dir, visible)}
             onMoveGroup={handleMoveGroup}
+            onEditGroup={(grp) => {
+              setInitialEditGroupId(grp.id);
+              setIsGroupsModalOpen(true);
+            }}
             onAddIngredientsToShopping={handleAddIngredientsToShopping}
           />
         ) : currentTab === 'shopping' ? (
@@ -809,12 +871,28 @@ export default function App() {
                       >
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
+                      <div className="w-px h-3.5 bg-stone-200 mx-0.5" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setInitialEditGroupId(activeGroup.id);
+                          setIsGroupsModalOpen(true);
+                        }}
+                        className="p-1 rounded-lg text-stone-500 hover:text-amber-700 hover:bg-amber-50 transition-colors"
+                        title={`Edytuj nazwę grupy „${activeGroup.name}”`}
+                        aria-label="Edytuj wybraną grupę"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   );
                 })()}
 
                 <button
-                  onClick={() => setIsGroupsModalOpen(true)}
+                  onClick={() => {
+                    setInitialEditGroupId(null);
+                    setIsGroupsModalOpen(true);
+                  }}
                   className="px-2.5 py-1.5 rounded-xl text-amber-700 hover:bg-amber-50 font-semibold transition-colors shrink-0 whitespace-nowrap flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -977,8 +1055,13 @@ export default function App() {
         isOpen={isGroupsModalOpen}
         groups={groups}
         recipes={recipes}
-        onClose={() => setIsGroupsModalOpen(false)}
+        initialEditGroupId={initialEditGroupId}
+        onClose={() => {
+          setIsGroupsModalOpen(false);
+          setInitialEditGroupId(null);
+        }}
         onCreateGroup={handleCreateGroup}
+        onUpdateGroup={handleUpdateGroup}
         onDeleteGroup={handleDeleteGroup}
         onMoveGroup={handleMoveGroup}
         onReorderGroups={handleReorderGroups}
