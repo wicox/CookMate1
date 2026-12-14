@@ -506,8 +506,9 @@ export default function App() {
     }
   };
 
-  const handleExportJsonSingle = (recipe: Recipe) => {
-    exportSingleRecipeToJson(recipe);
+  const handleExportJsonSingle = async (recipe: Recipe) => {
+    await exportSingleRecipeToJson(recipe);
+    showQuickMoveToast(`Zapisano przepis „${recipe.title}” do JSON ze zdjęciem`);
   };
 
   const handleImportJsonSuccess = (data: {
