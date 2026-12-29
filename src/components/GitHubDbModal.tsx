@@ -13,6 +13,8 @@ import {
   Copy,
   Database,
   Save,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 import type { Recipe, RecipeGroup, ShoppingItem } from '../types/recipe';
 import {
@@ -33,6 +35,10 @@ interface GitHubDbModalProps {
   isSyncing: boolean;
   lastSavedAt: string | null;
   lastCommitUrl: string | null;
+  lastFileUrl: string | null;
+  lastSavedCount: number | null;
+  lastFileSizeBytes: number | null;
+  lastError: string | null;
   autoSyncEnabled: boolean;
   onToggleAutoSync: (enabled: boolean) => void;
   recipes: Recipe[];
@@ -41,7 +47,14 @@ interface GitHubDbModalProps {
   onRefreshStatus: () => Promise<GitHubAuthStatus | null>;
   onPullFromGitHub: () => Promise<void>;
   onPushToGitHub: (commitMessage?: string) => Promise<void>;
-  onRepoInitialized: (sha: string, savedAt: string, commitUrl: string) => Promise<void>;
+  onRepoInitialized: (info: {
+    sha: string;
+    savedAt: string;
+    commitUrl: string;
+    fileUrl?: string;
+    recipesCount?: number;
+    sizeBytes?: number;
+  }) => Promise<void>;
 }
 
 export const GitHubDbModal: React.FC<GitHubDbModalProps> = ({
@@ -51,6 +64,10 @@ export const GitHubDbModal: React.FC<GitHubDbModalProps> = ({
   isSyncing,
   lastSavedAt,
   lastCommitUrl,
+  lastFileUrl,
+  lastSavedCount,
+  lastFileSizeBytes,
+  lastError,
   autoSyncEnabled,
   onToggleAutoSync,
   recipes,
@@ -253,7 +270,14 @@ export const GitHubDbModal: React.FC<GitHubDbModalProps> = ({
         shoppingList,
       });
       await onRefreshStatus();
-      await onRepoInitialized(created.sha, created.savedAt, created.commitUrl);
+      await onRepoInitialized({
+        sha: created.sha,
+        savedAt: created.savedAt,
+        commitUrl: created.commitUrl,
+        fileUrl: created.fileUrl,
+        recipesCount: created.recipesCount,
+        sizeBytes: created.sizeBytes,
+      });
       setSuccessMsg(
         `Utworzono prywatne repozytorium ${created.repo.owner}/${created.repo.name} i zapisano ${recipes.length} przepisów.`
       );
@@ -317,10 +341,10 @@ export const GitHubDbModal: React.FC<GitHubDbModalProps> = ({
 
         {/* Body */}
         <div className="p-6 space-y-5 overflow-y-auto">
-          {errorMsg && (
+          {(errorMsg || lastError) && (
             <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{errorMsg}</span>
+              <span>{errorMsg || lastError}</span>
             </div>
           )}
 
@@ -330,6 +354,63 @@ export const GitHubDbModal: React.FC<GitHubDbModalProps> = ({
               <span>{successMsg}</span>
             </div>
           )}
+
+          {/* Diagnostic Checklist */}
+          <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
+            <h3 className="text-[11px] font-bold uppercase tracking-wider text-stone-500">
+              Stan połączenia z bazą na GitHub
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+              <div className="flex items-center gap-2">
+                {status?.oauthConfigured ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <XCircle className="w-4 h-4 text-red-500 shrink-0" />
+                )}
+                <span className={status?.oauthConfigured ? 'text-stone-800 font-medium' : 'text-red-700 font-semibold'}>
+                  Klucze GitHub OAuth {status?.oauthConfigured ? '(OK)' : '(brak)'}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {status?.connected && status.isOwner ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <XCircle className="w-4 h-4 text-amber-500 shrink-0" />
+                )}
+                <span className={status?.connected && status.isOwner ? 'text-stone-800 font-medium' : 'text-stone-600'}>
+                  Logowanie właściciela {status?.connected && status.isOwner ? `(@${status.user?.login})` : '(niezalogowany)'}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {status?.dbConfig ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <XCircle className="w-4 h-4 text-red-500 shrink-0" />
+                )}
+                <span className={status?.dbConfig ? 'text-stone-800 font-medium' : 'text-red-700 font-semibold'}>
+                  Plik JSON na GitHub {status?.dbConfig ? '(połączony)' : '(niepołączony)'}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {status?.hasReadToken ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
+                )}
+                <span className={status?.hasReadToken ? 'text-stone-800 font-medium' : 'text-stone-600'}>
+                  Odczyt bez logowania {status?.hasReadToken ? '(OK)' : '(brak tokenu)'}
+                </span>
+              </div>
+            </div>
+            {!status?.dbConfig && (
+              <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 leading-relaxed">
+                <strong>Dlaczego na innym urządzeniu nie widać zmian?</strong> Bo przepisy są obecnie zapisane wyłącznie lokalnie w pamięci tej przeglądarki. Dopiero po skonfigurowaniu kluczy OAuth i połączeniu repozytorium plik JSON pojawi się na Twoim koncie GitHub.
+              </p>
+            )}
+          </div>
 
           {/* Account & Access Status */}
           <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
@@ -453,37 +534,68 @@ export const GitHubDbModal: React.FC<GitHubDbModalProps> = ({
           {status?.dbConfig && (
             <div className="p-4 rounded-2xl bg-white border border-stone-200 space-y-3">
               <div className="flex items-start justify-between gap-2">
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-stone-500">
-                    Aktywna baza danych GitHub
+                    Lokalizacja pliku bazy na GitHub
                   </h3>
                   <p className="text-sm font-bold text-stone-900 mt-0.5 font-mono break-all">
                     {status.dbConfig.owner}/{status.dbConfig.repo}
                   </p>
-                  <p className="text-[11px] text-stone-500 mt-0.5">
-                    Plik: <span className="font-mono text-stone-700">{status.dbConfig.path}</span> · Gałąź:{' '}
-                    <span className="font-mono text-stone-700">{status.dbConfig.branch}</span>
-                    {!status.hasReadToken && ' · Podgląd publiczny wymaga GITHUB_READ_TOKEN dla repo prywatnego'}
+                  <p className="text-[11px] text-stone-600 mt-0.5 break-all">
+                    Plik: <span className="font-mono font-semibold text-stone-900">{status.dbConfig.path}</span> · Gałąź:{' '}
+                    <span className="font-mono text-stone-800">{status.dbConfig.branch}</span>
+                    {!status.dbConfig.isFromEnv && (
+                      <span className="text-amber-700"> · Aby inne urządzenia po restarcie zawsze widziały to repo, ustaw <span className="font-mono">GITHUB_DB_OWNER</span> i <span className="font-mono">GITHUB_DB_REPO</span> w Secrets</span>
+                    )}
                   </p>
+                  {!status.hasReadToken && (
+                    <p className="text-[11px] text-amber-800 mt-1">
+                      Dla prywatnego repozytorium inne urządzenia (niezalogowane) zobaczą przepisy dopiero po ustawieniu <span className="font-mono">GITHUB_READ_TOKEN</span> (tylko odczyt) w AI Studio → Settings → Secrets.
+                    </p>
+                  )}
                 </div>
-                {lastCommitUrl && (
-                  <a
-                    href={lastCommitUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 hover:underline shrink-0"
-                  >
-                    Ostatni zapis
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  {(lastFileUrl || status.dbConfig.fileUrl) && (
+                    <a
+                      href={lastFileUrl || status.dbConfig.fileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline"
+                    >
+                      Otwórz plik JSON
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  {lastCommitUrl && (
+                    <a
+                      href={lastCommitUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 hover:underline"
+                    >
+                      Ostatni commit
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
               </div>
 
-              {lastSavedAt && (
-                <p className="text-[11px] text-stone-500">
-                  Ostatnia synchronizacja: <strong className="text-stone-700">{new Date(lastSavedAt).toLocaleString('pl-PL')}</strong>
-                </p>
-              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-3 py-2">
+                <div>
+                  <span className="text-stone-500">Ostatni zapis / sprawdzenie:</span>{' '}
+                  <strong className="text-stone-800">
+                    {lastSavedAt ? new Date(lastSavedAt).toLocaleString('pl-PL') : 'jeszcze nie sprawdzono'}
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-stone-500">W pliku na GitHub:</span>{' '}
+                  <strong className="text-stone-800">
+                    {lastSavedCount !== null
+                      ? `${lastSavedCount} przepisów${lastFileSizeBytes ? ` (${Math.max(1, Math.round(lastFileSizeBytes / 1024))} KB)` : ''}`
+                      : 'niezweryfikowane'}
+                  </strong>
+                </div>
+              </div>
 
               {status.isOwner && (
                 <label className="flex items-center gap-2 text-xs text-stone-700 cursor-pointer pt-1">
@@ -505,7 +617,7 @@ export const GitHubDbModal: React.FC<GitHubDbModalProps> = ({
                   className="py-2 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 disabled:opacity-50 text-stone-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-                  Pobierz z GitHub
+                  Sprawdź / pobierz z GitHub
                 </button>
 
                 {status.isOwner && (

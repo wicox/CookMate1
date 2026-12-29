@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const STATE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_PENDING_STATES = 1000;
@@ -141,6 +143,36 @@ export function getEnvOwner(): string {
   return (process.env['GITHUB_DB_OWNER'] || '').trim();
 }
 
+const RUNTIME_CONFIG_FILE = path.resolve('.github-db-config.json');
+
+function loadPersistedRuntimeConfig(): Omit<GitHubDbConfig, 'isFromEnv'> | null {
+  try {
+    if (!fs.existsSync(RUNTIME_CONFIG_FILE)) return null;
+    const raw = fs.readFileSync(RUNTIME_CONFIG_FILE, 'utf8');
+    const parsed = JSON.parse(raw) as Partial<Omit<GitHubDbConfig, 'isFromEnv'>>;
+    if (
+      typeof parsed.owner === 'string' &&
+      parsed.owner.trim() &&
+      typeof parsed.repo === 'string' &&
+      parsed.repo.trim() &&
+      typeof parsed.path === 'string' &&
+      parsed.path.trim() &&
+      typeof parsed.branch === 'string' &&
+      parsed.branch.trim()
+    ) {
+      return {
+        owner: parsed.owner.trim(),
+        repo: parsed.repo.trim(),
+        path: parsed.path.trim(),
+        branch: parsed.branch.trim(),
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function getEffectiveDbConfig(): GitHubDbConfig | null {
   const envOwner = getEnvOwner();
   const envRepo = (process.env['GITHUB_DB_REPO'] || '').trim();
@@ -155,6 +187,10 @@ export function getEffectiveDbConfig(): GitHubDbConfig | null {
       branch: envBranch || 'main',
       isFromEnv: true,
     };
+  }
+
+  if (globalStore.__githubDbRuntimeConfig === undefined) {
+    globalStore.__githubDbRuntimeConfig = loadPersistedRuntimeConfig();
   }
 
   const runtime = globalStore.__githubDbRuntimeConfig;
@@ -174,12 +210,18 @@ export function setRuntimeDbConfig(config: {
   path: string;
   branch: string;
 }): void {
-  globalStore.__githubDbRuntimeConfig = {
+  const clean = {
     owner: config.owner,
     repo: config.repo,
     path: config.path,
     branch: config.branch,
   };
+  globalStore.__githubDbRuntimeConfig = clean;
+  try {
+    fs.writeFileSync(RUNTIME_CONFIG_FILE, JSON.stringify(clean, null, 2), 'utf8');
+  } catch {
+    // Non-fatal on read-only filesystems
+  }
 }
 
 export function isSessionOwner(user: GitHubUser | null | undefined): boolean {

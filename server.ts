@@ -60,6 +60,14 @@ function encodePathSegments(filePath: string): string {
     .join('/');
 }
 
+function buildGitHubRepoUrl(owner: string, repo: string): string {
+  return `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+}
+
+function buildGitHubFileUrl(owner: string, repo: string, branch: string, filePath: string): string {
+  return `${buildGitHubRepoUrl(owner, repo)}/blob/${encodeURIComponent(branch)}/${encodePathSegments(filePath)}`;
+}
+
 function githubHeaders(token?: string): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
@@ -366,6 +374,8 @@ app.get('/api/auth/status', (req, res) => {
           path: dbConfig.path,
           branch: dbConfig.branch,
           isFromEnv: dbConfig.isFromEnv,
+          repoUrl: buildGitHubRepoUrl(dbConfig.owner, dbConfig.repo),
+          fileUrl: buildGitHubFileUrl(dbConfig.owner, dbConfig.repo, dbConfig.branch, dbConfig.path),
         }
       : null,
     hasReadToken,
@@ -430,6 +440,8 @@ app.get('/api/github/recipes', async (req, res) => {
           repo: dbConfig.repo,
           path: dbConfig.path,
           branch: dbConfig.branch,
+          repoUrl: buildGitHubRepoUrl(dbConfig.owner, dbConfig.repo),
+          fileUrl: buildGitHubFileUrl(dbConfig.owner, dbConfig.repo, dbConfig.branch, dbConfig.path),
         },
       });
       return;
@@ -440,6 +452,7 @@ app.get('/api/github/recipes', async (req, res) => {
       groups?: unknown[];
       shoppingList?: unknown[];
       exportedAt?: string;
+      updatedBy?: string;
     };
 
     if (!Array.isArray(parsed.recipes)) {
@@ -451,16 +464,25 @@ app.get('/api/github/recipes', async (req, res) => {
       return;
     }
 
+    const sizeBytes = Buffer.byteLength(fileRes.rawText, 'utf8');
     res.json({
       configured: true,
       found: true,
       sha: fileRes.sha,
       exportedAt: parsed.exportedAt || null,
+      updatedBy: parsed.updatedBy || null,
+      recipesCount: parsed.recipes.length,
+      sizeBytes,
+      verifiedAt: new Date().toISOString(),
+      fileUrl: buildGitHubFileUrl(dbConfig.owner, dbConfig.repo, dbConfig.branch, dbConfig.path),
+      repoUrl: buildGitHubRepoUrl(dbConfig.owner, dbConfig.repo),
       dbConfig: {
         owner: dbConfig.owner,
         repo: dbConfig.repo,
         path: dbConfig.path,
         branch: dbConfig.branch,
+        repoUrl: buildGitHubRepoUrl(dbConfig.owner, dbConfig.repo),
+        fileUrl: buildGitHubFileUrl(dbConfig.owner, dbConfig.repo, dbConfig.branch, dbConfig.path),
       },
       data: {
         recipes: parsed.recipes,
@@ -587,6 +609,11 @@ app.put('/api/github/recipes', async (req, res) => {
       sha: putRes.sha,
       commitSha: putRes.commitSha,
       commitUrl: putRes.commitUrl,
+      fileUrl: buildGitHubFileUrl(dbConfig.owner, dbConfig.repo, dbConfig.branch, dbConfig.path),
+      repoUrl: buildGitHubRepoUrl(dbConfig.owner, dbConfig.repo),
+      recipesCount: payload.recipes.length,
+      sizeBytes: Buffer.byteLength(jsonString, 'utf8'),
+      updatedBy: session.user.login,
       savedAt,
     });
   } catch (err) {
@@ -704,7 +731,15 @@ app.post('/api/github/config', (req, res) => {
 
   res.json({
     ok: true,
-    dbConfig: { owner: ownerName, repo: repoName, path: cleanPath, branch, isFromEnv: false },
+    dbConfig: {
+      owner: ownerName,
+      repo: repoName,
+      path: cleanPath,
+      branch,
+      isFromEnv: false,
+      repoUrl: buildGitHubRepoUrl(ownerName, repoName),
+      fileUrl: buildGitHubFileUrl(ownerName, repoName, branch, cleanPath),
+    },
   });
 });
 
@@ -840,6 +875,11 @@ app.post('/api/github/create-repo', async (req, res) => {
       sha: putRes.sha,
       commitSha: putRes.commitSha,
       commitUrl: putRes.commitUrl,
+      fileUrl: buildGitHubFileUrl(created.owner.login, created.name, branch, cleanPath),
+      repoUrl: buildGitHubRepoUrl(created.owner.login, created.name),
+      recipesCount: dbPayload.recipes.length,
+      sizeBytes: Buffer.byteLength(initialJson, 'utf8'),
+      updatedBy: session.user.login,
       savedAt,
     });
   } catch (err) {

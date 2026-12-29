@@ -23,6 +23,8 @@ import {
   Edit2,
   Lock,
   Database,
+  ExternalLink,
+  RefreshCw,
 } from 'lucide-react';
 import type {
   Recipe,
@@ -143,6 +145,10 @@ export default function App() {
   const [githubSyncing, setGithubSyncing] = useState(false);
   const [githubLastSavedAt, setGithubLastSavedAt] = useState<string | null>(null);
   const [githubLastCommitUrl, setGithubLastCommitUrl] = useState<string | null>(null);
+  const [githubLastFileUrl, setGithubLastFileUrl] = useState<string | null>(null);
+  const [githubLastSavedCount, setGithubLastSavedCount] = useState<number | null>(null);
+  const [githubLastFileSizeBytes, setGithubLastFileSizeBytes] = useState<number | null>(null);
+  const [githubLastError, setGithubLastError] = useState<string | null>(null);
   const [githubAutoSync, setGithubAutoSync] = useState<boolean>(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEYS.GITHUB_AUTOSYNC);
@@ -224,6 +230,7 @@ export default function App() {
 
   const pullFromGitHub = useCallback(async (showFeedback = false) => {
     setGithubSyncing(true);
+    setGithubLastError(null);
     try {
       const res = await fetchRecipesFromGitHub();
       if (!res.configured) return;
@@ -245,12 +252,34 @@ export default function App() {
           prev ? remoteRecipes.find((r) => r.id === prev.id) || null : null
         );
         githubShaRef.current = res.sha;
-        setGithubLastSavedAt(res.exportedAt || new Date().toISOString());
+        setGithubLastSavedAt(res.exportedAt || res.verifiedAt || new Date().toISOString());
+        setGithubLastFileUrl(res.fileUrl || res.dbConfig?.fileUrl || null);
+        setGithubLastSavedCount(typeof res.recipesCount === 'number' ? res.recipesCount : remoteRecipes.length);
+        setGithubLastFileSizeBytes(typeof res.sizeBytes === 'number' ? res.sizeBytes : null);
+        setGithubLastError(null);
         if (showFeedback) {
-          showQuickMoveToast(`Załadowano ${remoteRecipes.length} przepisów z GitHub`);
+          showQuickMoveToast(`Zweryfikowano plik na GitHub: ${remoteRecipes.length} przepisów`);
         }
-      } else if (res.needsReadToken && showFeedback) {
-        showQuickMoveToast('Repozytorium prywatne: zaloguj się lub ustaw GITHUB_READ_TOKEN');
+      } else {
+        const reason =
+          res.message ||
+          (res.needsReadToken
+            ? 'Repozytorium prywatne: zaloguj się jako właściciel lub ustaw GITHUB_READ_TOKEN.'
+            : 'Nie znaleziono pliku JSON w repozytorium GitHub.');
+        setGithubLastError(reason);
+        setGithubLastSavedCount(null);
+        if (res.dbConfig?.fileUrl) {
+          setGithubLastFileUrl(res.dbConfig.fileUrl);
+        }
+        if (showFeedback) {
+          showQuickMoveToast(reason);
+        }
+      }
+    } catch (err) {
+      const msg = (err as Error).message || 'Błąd odczytu bazy z GitHub.';
+      setGithubLastError(msg);
+      if (showFeedback) {
+        showQuickMoveToast(`Błąd GitHub: ${msg}`);
       }
     } finally {
       setGithubSyncing(false);
@@ -268,6 +297,7 @@ export default function App() {
         const st = githubStatusRef.current;
         if (!st?.dbConfigured || !st.isOwner) return;
         setGithubSyncing(true);
+        setGithubLastError(null);
         try {
           const result = await saveRecipesToGitHub({
             recipes: nextRecipes,
@@ -279,9 +309,19 @@ export default function App() {
           githubShaRef.current = result.sha;
           setGithubLastSavedAt(result.savedAt);
           setGithubLastCommitUrl(result.commitUrl);
-          showQuickMoveToast('Zapisano zmiany w prywatnej bazie GitHub');
+          if (result.fileUrl) setGithubLastFileUrl(result.fileUrl);
+          setGithubLastSavedCount(
+            typeof result.recipesCount === 'number' ? result.recipesCount : nextRecipes.length
+          );
+          setGithubLastFileSizeBytes(
+            typeof result.sizeBytes === 'number' ? result.sizeBytes : null
+          );
+          setGithubLastError(null);
+          showQuickMoveToast(`Zapisano na GitHub (${nextRecipes.length} przepisów)`);
         } catch (err) {
-          showQuickMoveToast(`Błąd zapisu GitHub: ${(err as Error).message}`);
+          const msg = (err as Error).message || 'Nie udało się zapisać pliku na GitHub.';
+          setGithubLastError(msg);
+          showQuickMoveToast(`Błąd zapisu GitHub: ${msg}`);
           throw err;
         } finally {
           setGithubSyncing(false);
@@ -301,10 +341,18 @@ export default function App() {
       commitMessage: string
     ) => {
       const st = githubStatusRef.current;
-      if (!githubAutoSync || !st?.dbConfigured || !st.isOwner) return;
+      if (!st?.dbConfigured) {
+        showQuickMoveToast('Zapisano tylko lokalnie w przeglądarce (brak połączenia z GitHub)');
+        return;
+      }
+      if (!st.isOwner) return;
+      if (!githubAutoSync) {
+        showQuickMoveToast('Auto-zapis na GitHub wyłączony — kliknij „Zapisz teraz”');
+        return;
+      }
       void queueGitHubSave(nextRecipes, nextGroups, nextShopping, commitMessage).catch(() => {});
     },
-    [githubAutoSync, queueGitHubSave]
+    [githubAutoSync, queueGitHubSave, showQuickMoveToast]
   );
 
   // Initial compilation and GitHub status/data load on mount
@@ -889,23 +937,126 @@ export default function App() {
         onOpenGitHubDb={() => setIsGitHubModalOpen(true)}
       />
 
-      {/* Read-only visitor banner when GitHub DB is connected */}
-      {isGitHubDbActive && !githubStatus?.isOwner && (
-        <div className="no-print bg-amber-50 border-b border-amber-200/80 text-amber-950">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3 text-xs">
+      {/* Always-visible GitHub Save & Storage Status Bar */}
+      {!isGitHubDbActive ? (
+        <div className="no-print bg-amber-50 border-b border-amber-200 text-amber-950">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 min-w-0">
-              <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-              <span className="truncate">
-                Tryb publiczny tylko do odczytu. Modyfikacja bazy JSON na GitHub wymaga logowania właściciela.
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              <span>
+                <strong>Zapis tylko lokalny (ta przeglądarka):</strong>{' '}
+                {recipes.length} przepisów nie jest jeszcze zapisanych na GitHubie — na innym urządzeniu nie będą widoczne.
               </span>
             </div>
             <button
               type="button"
               onClick={() => setIsGitHubModalOpen(true)}
-              className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0 transition-colors"
+              className="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0 transition-colors"
             >
-              Zaloguj się przez GitHub
+              Połącz i sprawdź GitHub
             </button>
+          </div>
+        </div>
+      ) : githubLastError ? (
+        <div className="no-print bg-red-50 border-b border-red-200 text-red-900">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertTriangle className="w-3.5 h-3.5 text-red-600 shrink-0" />
+              <span className="break-words">
+                <strong>Problem z plikiem na GitHub:</strong> {githubLastError}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsGitHubModalOpen(true)}
+              className="px-3 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold shrink-0 transition-colors"
+            >
+              {githubStatus?.isOwner ? 'Otwórz bazę GitHub' : 'Zaloguj się przez GitHub'}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="no-print bg-emerald-50/90 border-b border-emerald-200/80 text-emerald-950">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 min-w-0 flex-wrap">
+              {githubSyncing ? (
+                <RefreshCw className="w-3.5 h-3.5 text-amber-600 animate-spin shrink-0" />
+              ) : githubStatus?.isOwner ? (
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              ) : (
+                <Lock className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+              )}
+              <span className="min-w-0 break-all">
+                {githubSyncing ? (
+                  <strong>Zapisywanie / sprawdzanie pliku na GitHub…</strong>
+                ) : (
+                  <>
+                    <strong>{githubStatus?.isOwner ? 'Zapisano na GitHub:' : 'Tryb tylko do odczytu z GitHub:'}</strong>{' '}
+                    <span className="font-mono text-[11px]">
+                      {githubStatus?.dbConfig?.owner}/{githubStatus?.dbConfig?.repo}/{githubStatus?.dbConfig?.path}
+                    </span>
+                    {githubLastSavedCount !== null && (
+                      <span> ({githubLastSavedCount} przepisów)</span>
+                    )}
+                    {githubLastSavedAt && (
+                      <span className="text-emerald-800/80">
+                        {' '}· {new Date(githubLastSavedAt).toLocaleString('pl-PL')}
+                      </span>
+                    )}
+                  </>
+                )}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              {(githubLastFileUrl || githubStatus?.dbConfig?.fileUrl) && (
+                <a
+                  href={githubLastFileUrl || githubStatus?.dbConfig?.fileUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 font-semibold transition-colors"
+                >
+                  Otwórz plik
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+              {githubLastCommitUrl && (
+                <a
+                  href={githubLastCommitUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-stone-200 hover:bg-stone-100 text-stone-700 font-medium transition-colors"
+                >
+                  Commit
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+              {githubStatus?.isOwner ? (
+                <button
+                  type="button"
+                  disabled={githubSyncing}
+                  onClick={() =>
+                    void queueGitHubSave(
+                      recipesRef.current,
+                      groupsRef.current,
+                      shoppingRef.current,
+                      'Ręczny zapis bazy przepisów'
+                    ).catch(() => {})
+                  }
+                  className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-semibold transition-colors"
+                >
+                  Zapisz teraz
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsGitHubModalOpen(true)}
+                  className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition-colors"
+                >
+                  Zaloguj się przez GitHub
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -1444,6 +1595,10 @@ export default function App() {
         isSyncing={githubSyncing}
         lastSavedAt={githubLastSavedAt}
         lastCommitUrl={githubLastCommitUrl}
+        lastFileUrl={githubLastFileUrl}
+        lastSavedCount={githubLastSavedCount}
+        lastFileSizeBytes={githubLastFileSizeBytes}
+        lastError={githubLastError}
         autoSyncEnabled={githubAutoSync}
         onToggleAutoSync={setGithubAutoSync}
         recipes={recipes}
@@ -1459,10 +1614,14 @@ export default function App() {
             msg || 'Zapis bazy przepisów'
           )
         }
-        onRepoInitialized={async (sha, savedAt, commitUrl) => {
-          githubShaRef.current = sha;
-          setGithubLastSavedAt(savedAt);
-          setGithubLastCommitUrl(commitUrl);
+        onRepoInitialized={async (info) => {
+          githubShaRef.current = info.sha;
+          setGithubLastSavedAt(info.savedAt);
+          setGithubLastCommitUrl(info.commitUrl);
+          if (info.fileUrl) setGithubLastFileUrl(info.fileUrl);
+          if (typeof info.recipesCount === 'number') setGithubLastSavedCount(info.recipesCount);
+          if (typeof info.sizeBytes === 'number') setGithubLastFileSizeBytes(info.sizeBytes);
+          setGithubLastError(null);
         }}
       />
 

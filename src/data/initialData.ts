@@ -1,4 +1,8 @@
 import type { Recipe, RecipeGroup, ShoppingItem } from '../types/recipe';
+import barszczImg from '../assets/images/barszcz_wigilijny_1794170853378.jpg';
+import pierogiImg from '../assets/images/pierogi_grzyby_1794170853809.jpg';
+import makowiecImg from '../assets/images/makowiec_swiateczny_1794170854061.jpg';
+import carbonaraImg from '../assets/images/spaghetti_carbonara_1794170854687.jpg';
 
 export const INITIAL_GROUPS: RecipeGroup[] = [
   { id: 'wigilia', name: 'Wigilia', icon: '🎄', color: 'emerald', description: 'Tradycyjne potrawy na wigilijny stół' },
@@ -13,7 +17,7 @@ export const INITIAL_RECIPES: Recipe[] = [
     id: 'rec-barszcz-wigilijny',
     title: 'Tradycyjny Barszcz Wigilijny z Uszkami',
     description: 'Klarowny, rubinowy barszcz na domowym zakwasie buraczanym, podawany z ręcznie lepionymi uszkami z suszonymi borowikami.',
-    thumbnail: '/src/assets/images/barszcz_wigilijny_1794170853378.jpg',
+    thumbnail: barszczImg,
     prepTimeMinutes: 40,
     cookTimeMinutes: 120,
     servings: 6,
@@ -72,7 +76,7 @@ export const INITIAL_RECIPES: Recipe[] = [
     id: 'rec-pierogi-grzyby',
     title: 'Pierogi Wigilijne z Kapustą i Leśnymi Grzybami',
     description: 'Aksamitne, delikatne ciasto pierogowe kryjące soczysty farsz z kiszonej kapusty i suszonych borowików, okraszone złocistą cebulą.',
-    thumbnail: '/src/assets/images/pierogi_grzyby_1794170853809.jpg',
+    thumbnail: pierogiImg,
     prepTimeMinutes: 60,
     cookTimeMinutes: 40,
     servings: 4,
@@ -126,7 +130,7 @@ export const INITIAL_RECIPES: Recipe[] = [
     id: 'rec-makowiec-swiateczny',
     title: 'Świąteczny Makowiec Zawijany z Lukrem i Bakaliami',
     description: 'Puszyste ciasto drożdżowe z bogatą masą z błękitnego maku, miodu, orzechów włoskich i kandyzowanej skórki pomarańczowej.',
-    thumbnail: '/src/assets/images/makowiec_swiateczny_1794170854061.jpg',
+    thumbnail: makowiecImg,
     prepTimeMinutes: 50,
     cookTimeMinutes: 45,
     servings: 10,
@@ -184,7 +188,7 @@ export const INITIAL_RECIPES: Recipe[] = [
     id: 'rec-spaghetti-carbonara',
     title: 'Kremowe Spaghetti Carbonara',
     description: 'Prawdziwa rzymska carbonara bez śmietany – wyłącznie żółtka, chrupiące guanciale, dojrzewający ser Pecorino Romano i świeżo mielony pieprz.',
-    thumbnail: '/src/assets/images/spaghetti_carbonara_1794170854687.jpg',
+    thumbnail: carbonaraImg,
     prepTimeMinutes: 10,
     cookTimeMinutes: 15,
     servings: 2,

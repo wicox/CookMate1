@@ -13,6 +13,8 @@ export interface GitHubDbConfigInfo {
   path: string;
   branch: string;
   isFromEnv?: boolean;
+  repoUrl?: string;
+  fileUrl?: string;
 }
 
 export interface GitHubAuthStatus {
@@ -46,6 +48,12 @@ export interface GitHubReadResponse {
   message?: string;
   sha?: string;
   exportedAt?: string | null;
+  updatedBy?: string | null;
+  recipesCount?: number;
+  sizeBytes?: number;
+  verifiedAt?: string;
+  fileUrl?: string;
+  repoUrl?: string;
   dbConfig?: GitHubDbConfigInfo;
   data?: {
     recipes: Recipe[];
@@ -59,6 +67,11 @@ export interface GitHubWriteResponse {
   sha: string;
   commitSha: string;
   commitUrl: string;
+  fileUrl?: string;
+  repoUrl?: string;
+  recipesCount?: number;
+  sizeBytes?: number;
+  updatedBy?: string;
   savedAt: string;
 }
 
@@ -238,6 +251,10 @@ export async function createPrivateGitHubRepo(params: {
   repo: { owner: string; name: string; branch: string; path: string; isPrivate: boolean; htmlUrl: string };
   sha: string;
   commitUrl: string;
+  fileUrl?: string;
+  repoUrl?: string;
+  recipesCount?: number;
+  sizeBytes?: number;
   savedAt: string;
 }> {
   const embeddedRecipes = await ensureEmbeddedThumbnails(params.recipes);
@@ -255,6 +272,10 @@ export async function createPrivateGitHubRepo(params: {
     repo?: { owner: string; name: string; branch: string; path: string; isPrivate: boolean; htmlUrl: string };
     sha?: string;
     commitUrl?: string;
+    fileUrl?: string;
+    repoUrl?: string;
+    recipesCount?: number;
+    sizeBytes?: number;
     savedAt?: string;
     error?: string;
   };
@@ -266,6 +287,10 @@ export async function createPrivateGitHubRepo(params: {
     repo: data.repo,
     sha: data.sha || '',
     commitUrl: data.commitUrl || '',
+    fileUrl: data.fileUrl,
+    repoUrl: data.repoUrl,
+    recipesCount: data.recipesCount,
+    sizeBytes: data.sizeBytes,
     savedAt: data.savedAt || new Date().toISOString(),
   };
 }
