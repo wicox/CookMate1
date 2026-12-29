@@ -24,6 +24,7 @@ interface RecipeCardProps {
   onPrintA4: (recipe: Recipe) => void;
   onExportWord: (recipe: Recipe) => void;
   onAddAllToShopping: (recipe: Recipe) => void;
+  canEdit?: boolean;
   canMovePrev?: boolean;
   canMoveNext?: boolean;
   onMovePrev?: () => void;
@@ -45,6 +46,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   onPrintA4,
   onExportWord,
   onAddAllToShopping,
+  canEdit = true,
   canMovePrev = false,
   canMoveNext = false,
   onMovePrev,
@@ -96,7 +98,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
         )}
 
         {/* Top-Left Drag & Reorder Controls */}
-        {(onDragStart || onMovePrev || onMoveNext) && (
+        {canEdit && (onDragStart || onMovePrev || onMoveNext) && (
           <div
             onClick={(e) => e.stopPropagation()}
             className="absolute top-3 left-3 z-10 flex items-center gap-0.5 rounded-full bg-stone-900/70 backdrop-blur-sm px-1.5 py-1 text-white shadow-md"
@@ -215,7 +217,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
 
                   <div className="h-px bg-stone-100 my-1" />
 
-                  {(onMovePrev || onMoveNext) && (
+                  {canEdit && (onMovePrev || onMoveNext) && (
                     <>
                       <button
                         onClick={() => {
@@ -245,27 +247,31 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                     </>
                   )}
 
-                  <button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onEdit(recipe);
-                    }}
-                    className="w-full text-left px-3.5 py-2 hover:bg-stone-50 text-stone-700 flex items-center gap-2"
-                  >
-                    <Edit2 className="w-3.5 h-3.5 text-stone-500" />
-                    Edytuj przepis
-                  </button>
+                  {canEdit && (
+                    <>
+                      <button
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onEdit(recipe);
+                        }}
+                        className="w-full text-left px-3.5 py-2 hover:bg-stone-50 text-stone-700 flex items-center gap-2"
+                      >
+                        <Edit2 className="w-3.5 h-3.5 text-stone-500" />
+                        Edytuj przepis
+                      </button>
 
-                  <button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onDelete(recipe.id);
-                    }}
-                    className="w-full text-left px-3.5 py-2 hover:bg-red-50 text-red-600 flex items-center gap-2"
-                  >
-                    <Trash2 className="w-3.5 h-3.5 text-red-500" />
-                    Usuń przepis
-                  </button>
+                      <button
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onDelete(recipe.id);
+                        }}
+                        className="w-full text-left px-3.5 py-2 hover:bg-red-50 text-red-600 flex items-center gap-2"
+                      >
+                        <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                        Usuń przepis
+                      </button>
+                    </>
+                  )}
                 </div>
               </>
             )}
@@ -321,28 +327,32 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onEdit(recipe);
-              }}
-              className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors"
-              title="Edytuj przepis"
-              aria-label="Edytuj przepis"
-            >
-              <Edit2 className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete(recipe.id);
-              }}
-              className="p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-              title="Usuń przepis"
-              aria-label="Usuń przepis"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
+            {canEdit && (
+              <>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEdit(recipe);
+                  }}
+                  className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors"
+                  title="Edytuj przepis"
+                  aria-label="Edytuj przepis"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(recipe.id);
+                  }}
+                  className="p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                  title="Usuń przepis"
+                  aria-label="Usuń przepis"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </>
+            )}
             <button
               onClick={() => onSelect(recipe)}
               className="text-amber-700 hover:text-amber-800 font-semibold text-xs flex items-center gap-1 hover:underline underline-offset-2 ml-1"

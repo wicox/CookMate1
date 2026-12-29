@@ -11,6 +11,8 @@ import {
   Sparkles,
   Cpu,
   RefreshCw,
+  Database,
+  Lock,
 } from 'lucide-react';
 import type { AppTab, ViewMode } from '../types/recipe';
 
@@ -26,6 +28,11 @@ interface HeaderProps {
   onOpenCompilationWorkflow: () => void;
   compilationStatus?: 'success' | 'warning' | 'error';
   isCompiling?: boolean;
+  canEdit?: boolean;
+  githubDbConfigured?: boolean;
+  githubIsOwner?: boolean;
+  githubSyncing?: boolean;
+  onOpenGitHubDb: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -40,6 +47,11 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenCompilationWorkflow,
   compilationStatus = 'success',
   isCompiling = false,
+  canEdit = true,
+  githubDbConfigured = false,
+  githubIsOwner = false,
+  githubSyncing = false,
+  onOpenGitHubDb,
 }) => {
   return (
     <header className="no-print sticky top-0 z-40 bg-stone-900 text-stone-100 border-b border-stone-800 shadow-md">
@@ -146,30 +158,74 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="hidden sm:inline">Plik JSON</span>
             </button>
 
+            {/* GitHub JSON DB / Owner Login */}
+            <button
+              onClick={onOpenGitHubDb}
+              title="Prywatna baza danych JSON na GitHub i logowanie właściciela"
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-all whitespace-nowrap shrink-0 ${
+                githubDbConfigured && githubIsOwner
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25'
+                  : githubDbConfigured && !githubIsOwner
+                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25'
+                  : 'bg-stone-800 text-stone-300 border-stone-700 hover:text-white hover:bg-stone-700/80'
+              }`}
+            >
+              {githubSyncing ? (
+                <RefreshCw className="w-4 h-4 text-amber-400 animate-spin" />
+              ) : githubDbConfigured && !githubIsOwner ? (
+                <Lock className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Database
+                  className={`w-4 h-4 ${
+                    githubDbConfigured && githubIsOwner ? 'text-emerald-400' : 'text-amber-400'
+                  }`}
+                />
+              )}
+              <span className="hidden lg:inline">
+                {githubSyncing
+                  ? 'Zapis...'
+                  : githubDbConfigured && githubIsOwner
+                  ? 'GitHub OK'
+                  : githubDbConfigured
+                  ? 'Tylko odczyt'
+                  : 'Baza GitHub'}
+              </span>
+            </button>
+
             {/* Compilation Workflow Trigger */}
             <button
               onClick={onOpenCompilationWorkflow}
               title="Workflow kompilacji bazy i weryfikacji po synchronizacji/uploadzie"
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-stone-800/90 text-stone-300 border border-stone-700 hover:text-white hover:bg-stone-700/80 transition-all"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-stone-800/90 text-stone-300 border border-stone-700 hover:text-white hover:bg-stone-700/80 transition-all whitespace-nowrap shrink-0"
             >
               {isCompiling ? (
                 <RefreshCw className="w-4 h-4 text-amber-400 animate-spin" />
               ) : (
                 <Cpu className={`w-4 h-4 ${compilationStatus === 'success' ? 'text-emerald-400' : 'text-amber-400'}`} />
               )}
-              <span className="hidden md:inline">
+              <span className="hidden xl:inline">
                 {isCompiling ? 'Kompilacja...' : 'Kompilacja'}
               </span>
             </button>
 
-            {/* New Recipe CTA */}
-            <button
-              onClick={onOpenNewRecipe}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-stone-950 hover:text-white shadow-sm transition-all"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>Dodaj przepis</span>
-            </button>
+            {/* New Recipe CTA (hidden for read-only guests when GitHub DB is active) */}
+            {canEdit ? (
+              <button
+                onClick={onOpenNewRecipe}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-stone-950 hover:text-white shadow-sm transition-all whitespace-nowrap shrink-0"
+              >
+                <Plus className="w-4 h-4 stroke-[2.5]" />
+                <span>Dodaj przepis</span>
+              </button>
+            ) : (
+              <button
+                onClick={onOpenGitHubDb}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-300 border border-amber-500/40 shadow-sm transition-all whitespace-nowrap shrink-0"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Zaloguj (edycja)</span>
+              </button>
+            )}
           </div>
 
         </div>

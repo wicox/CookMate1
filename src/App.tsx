@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Search,
   Filter,
@@ -21,6 +21,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Edit2,
+  Lock,
+  Database,
 } from 'lucide-react';
 import type {
   Recipe,
@@ -51,12 +53,20 @@ import {
   type CompilationReport,
 } from './utils/compilationWorkflow';
 import { CompilationWorkflowModal } from './components/CompilationWorkflowModal';
+import { GitHubDbModal } from './components/GitHubDbModal';
+import {
+  fetchGitHubAuthStatus,
+  fetchRecipesFromGitHub,
+  saveRecipesToGitHub,
+  type GitHubAuthStatus,
+} from './utils/githubDb';
 
 const STORAGE_KEYS = {
   RECIPES: 'cookmate_recipes_v1',
   GROUPS: 'cookmate_groups_v1',
   SHOPPING: 'cookmate_shopping_v1',
   VIEW_MODE: 'cookmate_view_mode_v1',
+  GITHUB_AUTOSYNC: 'cookmate_github_autosync_v1',
 };
 
 export default function App() {
@@ -127,6 +137,55 @@ export default function App() {
   const [autoCompileOnSync, setAutoCompileOnSync] = useState(true);
   const [compilationToast, setCompilationToast] = useState<string | null>(null);
 
+  // GitHub JSON Database State
+  const [githubStatus, setGithubStatus] = useState<GitHubAuthStatus | null>(null);
+  const [isGitHubModalOpen, setIsGitHubModalOpen] = useState(false);
+  const [githubSyncing, setGithubSyncing] = useState(false);
+  const [githubLastSavedAt, setGithubLastSavedAt] = useState<string | null>(null);
+  const [githubLastCommitUrl, setGithubLastCommitUrl] = useState<string | null>(null);
+  const [githubAutoSync, setGithubAutoSync] = useState<boolean>(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEYS.GITHUB_AUTOSYNC);
+      return stored === null ? true : stored === 'true';
+    } catch {
+      return true;
+    }
+  });
+
+  const githubShaRef = useRef<string | undefined>(undefined);
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const githubStatusRef = useRef<GitHubAuthStatus | null>(null);
+  const recipesRef = useRef<Recipe[]>(recipes);
+  const groupsRef = useRef<RecipeGroup[]>(groups);
+  const shoppingRef = useRef<ShoppingItem[]>(shoppingList);
+
+  useEffect(() => {
+    githubStatusRef.current = githubStatus;
+  }, [githubStatus]);
+
+  useEffect(() => {
+    recipesRef.current = recipes;
+  }, [recipes]);
+
+  useEffect(() => {
+    groupsRef.current = groups;
+  }, [groups]);
+
+  useEffect(() => {
+    shoppingRef.current = shoppingList;
+  }, [shoppingList]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.GITHUB_AUTOSYNC, String(githubAutoSync));
+    } catch {
+      // ignore
+    }
+  }, [githubAutoSync]);
+
+  const isGitHubDbActive = Boolean(githubStatus?.dbConfigured);
+  const canEdit = !isGitHubDbActive || Boolean(githubStatus?.isOwner);
+
   // Execute compilation workflow
   const triggerCompilation = async (
     recs: Recipe[],
@@ -147,9 +206,120 @@ export default function App() {
     }
   };
 
-  // Initial compilation on mount
+  const showQuickMoveToast = useCallback((message: string) => {
+    setMoveToast(message);
+    setTimeout(() => setMoveToast(null), 2600);
+  }, []);
+
+  const refreshGitHubStatus = useCallback(async (): Promise<GitHubAuthStatus | null> => {
+    try {
+      const status = await fetchGitHubAuthStatus();
+      setGithubStatus(status);
+      githubStatusRef.current = status;
+      return status;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const pullFromGitHub = useCallback(async (showFeedback = false) => {
+    setGithubSyncing(true);
+    try {
+      const res = await fetchRecipesFromGitHub();
+      if (!res.configured) return;
+      if (res.found && res.data) {
+        const remoteRecipes = Array.isArray(res.data.recipes) ? res.data.recipes : [];
+        const remoteGroups = Array.isArray(res.data.groups) ? res.data.groups : [];
+        const remoteShopping = Array.isArray(res.data.shoppingList) ? res.data.shoppingList : [];
+        setRecipes(remoteRecipes);
+        recipesRef.current = remoteRecipes;
+        if (remoteGroups.length > 0) {
+          setGroups(remoteGroups);
+          groupsRef.current = remoteGroups;
+        }
+        if (remoteShopping.length > 0) {
+          setShoppingList(remoteShopping);
+          shoppingRef.current = remoteShopping;
+        }
+        setSelectedRecipe((prev) =>
+          prev ? remoteRecipes.find((r) => r.id === prev.id) || null : null
+        );
+        githubShaRef.current = res.sha;
+        setGithubLastSavedAt(res.exportedAt || new Date().toISOString());
+        if (showFeedback) {
+          showQuickMoveToast(`Załadowano ${remoteRecipes.length} przepisów z GitHub`);
+        }
+      } else if (res.needsReadToken && showFeedback) {
+        showQuickMoveToast('Repozytorium prywatne: zaloguj się lub ustaw GITHUB_READ_TOKEN');
+      }
+    } finally {
+      setGithubSyncing(false);
+    }
+  }, [showQuickMoveToast]);
+
+  const queueGitHubSave = useCallback(
+    (
+      nextRecipes: Recipe[],
+      nextGroups: RecipeGroup[],
+      nextShopping: ShoppingItem[],
+      commitMessage: string
+    ): Promise<void> => {
+      const task = saveQueueRef.current.then(async () => {
+        const st = githubStatusRef.current;
+        if (!st?.dbConfigured || !st.isOwner) return;
+        setGithubSyncing(true);
+        try {
+          const result = await saveRecipesToGitHub({
+            recipes: nextRecipes,
+            groups: nextGroups,
+            shoppingList: nextShopping,
+            commitMessage,
+            sha: githubShaRef.current,
+          });
+          githubShaRef.current = result.sha;
+          setGithubLastSavedAt(result.savedAt);
+          setGithubLastCommitUrl(result.commitUrl);
+          showQuickMoveToast('Zapisano zmiany w prywatnej bazie GitHub');
+        } catch (err) {
+          showQuickMoveToast(`Błąd zapisu GitHub: ${(err as Error).message}`);
+          throw err;
+        } finally {
+          setGithubSyncing(false);
+        }
+      });
+      saveQueueRef.current = task.catch(() => {});
+      return task;
+    },
+    [showQuickMoveToast]
+  );
+
+  const scheduleGitHubSave = useCallback(
+    (
+      nextRecipes: Recipe[],
+      nextGroups: RecipeGroup[],
+      nextShopping: ShoppingItem[],
+      commitMessage: string
+    ) => {
+      const st = githubStatusRef.current;
+      if (!githubAutoSync || !st?.dbConfigured || !st.isOwner) return;
+      void queueGitHubSave(nextRecipes, nextGroups, nextShopping, commitMessage).catch(() => {});
+    },
+    [githubAutoSync, queueGitHubSave]
+  );
+
+  // Initial compilation and GitHub status/data load on mount
   useEffect(() => {
     triggerCompilation(recipes, groups, shoppingList, 'manual');
+    (async () => {
+      const st = await refreshGitHubStatus();
+      if (st?.dbConfigured) {
+        try {
+          await pullFromGitHub(false);
+        } catch {
+          // keep local snapshot if remote read fails
+        }
+      }
+    })();
   }, []);
 
   // Persistence Effects
@@ -187,38 +357,64 @@ export default function App() {
 
   // Recipe Handlers
   const handleSaveRecipe = (recipeToSave: Recipe) => {
-    let nextRecipes: Recipe[] = [];
-    setRecipes((prev) => {
-      const existsIndex = prev.findIndex((r) => r.id === recipeToSave.id);
-      if (existsIndex >= 0) {
-        nextRecipes = [...prev];
-        nextRecipes[existsIndex] = recipeToSave;
-      } else {
-        nextRecipes = [recipeToSave, ...prev];
-      }
-      return nextRecipes;
-    });
+    if (!canEdit) return;
+    const prevRecipes = recipesRef.current;
+    const existsIndex = prevRecipes.findIndex((r) => r.id === recipeToSave.id);
+    const nextRecipes =
+      existsIndex >= 0
+        ? prevRecipes.map((r, i) => (i === existsIndex ? recipeToSave : r))
+        : [recipeToSave, ...prevRecipes];
+
+    recipesRef.current = nextRecipes;
+    setRecipes(nextRecipes);
 
     if (selectedRecipe && selectedRecipe.id === recipeToSave.id) {
       setSelectedRecipe(recipeToSave);
     }
 
     // Ensure any new groups exist in the groups list
+    let nextGroups = groupsRef.current;
+    const missingGroups: RecipeGroup[] = [];
     recipeToSave.groups.forEach((grpName) => {
-      if (!groups.some((g) => g.name.toLowerCase() === grpName.toLowerCase())) {
-        handleCreateGroup(grpName);
+      const cleanName = grpName.trim();
+      if (
+        cleanName &&
+        !nextGroups.some((g) => g.name.toLowerCase() === cleanName.toLowerCase()) &&
+        !missingGroups.some((g) => g.name.toLowerCase() === cleanName.toLowerCase())
+      ) {
+        missingGroups.push({
+          id: `grp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: cleanName,
+          icon: '🍲',
+          description: '',
+        });
       }
     });
+    if (missingGroups.length > 0) {
+      nextGroups = [...nextGroups, ...missingGroups];
+      groupsRef.current = nextGroups;
+      setGroups(nextGroups);
+    }
+
+    scheduleGitHubSave(
+      nextRecipes,
+      nextGroups,
+      shoppingRef.current,
+      existsIndex >= 0
+        ? `Aktualizacja przepisu: ${recipeToSave.title}`
+        : `Dodano przepis: ${recipeToSave.title}`
+    );
 
     // Workflow: Immediately compile upon upload/save
     if (autoCompileOnSync) {
       setTimeout(() => {
-        triggerCompilation(nextRecipes.length ? nextRecipes : recipes, groups, shoppingList, 'recipe_save');
+        triggerCompilation(nextRecipes, nextGroups, shoppingRef.current, 'recipe_save');
       }, 50);
     }
   };
 
   const requestDeleteRecipeById = (recipeId: string) => {
+    if (!canEdit) return;
     const found = recipes.find((r) => r.id === recipeId);
     if (found) {
       setRecipePendingDelete(found);
@@ -226,9 +422,11 @@ export default function App() {
   };
 
   const confirmDeleteRecipe = () => {
-    if (!recipePendingDelete) return;
+    if (!canEdit || !recipePendingDelete) return;
     const targetId = recipePendingDelete.id;
-    const nextRecipes = recipes.filter((r) => r.id !== targetId);
+    const targetTitle = recipePendingDelete.title;
+    const nextRecipes = recipesRef.current.filter((r) => r.id !== targetId);
+    recipesRef.current = nextRecipes;
     setRecipes(nextRecipes);
 
     if (selectedRecipe?.id === targetId) {
@@ -243,23 +441,33 @@ export default function App() {
 
     setRecipePendingDelete(null);
 
+    scheduleGitHubSave(
+      nextRecipes,
+      groupsRef.current,
+      shoppingRef.current,
+      `Usunięto przepis: ${targetTitle}`
+    );
+
     if (autoCompileOnSync) {
       setTimeout(() => {
-        triggerCompilation(nextRecipes, groups, shoppingList, 'recipe_save');
+        triggerCompilation(nextRecipes, groupsRef.current, shoppingRef.current, 'recipe_save');
       }, 50);
     }
   };
 
   const handleEditRecipe = (recipe: Recipe) => {
+    if (!canEdit) return;
     setEditingRecipe(recipe);
     setIsRecipeFormOpen(true);
   };
 
   // Group Handlers
   const handleCreateGroup = (name: string, icon = '🍲', description = '') => {
+    if (!canEdit) return;
     const cleanName = name.trim();
     if (!cleanName) return;
-    if (groups.some((g) => g.name.toLowerCase() === cleanName.toLowerCase())) return;
+    const prevGroups = groupsRef.current;
+    if (prevGroups.some((g) => g.name.toLowerCase() === cleanName.toLowerCase())) return;
 
     const newGroup: RecipeGroup = {
       id: `grp-${Date.now()}`,
@@ -267,47 +475,57 @@ export default function App() {
       icon,
       description,
     };
-    setGroups((prev) => [...prev, newGroup]);
+    const nextGroups = [...prevGroups, newGroup];
+    groupsRef.current = nextGroups;
+    setGroups(nextGroups);
+    scheduleGitHubSave(
+      recipesRef.current,
+      nextGroups,
+      shoppingRef.current,
+      `Dodano grupę: ${cleanName}`
+    );
   };
 
   const handleUpdateGroup = (
     groupId: string,
     updates: { name: string; icon?: string; description?: string }
   ) => {
+    if (!canEdit) return;
     const cleanName = updates.name.trim();
     if (!cleanName) return;
 
-    const existing = groups.find((g) => g.id === groupId);
+    const prevGroups = groupsRef.current;
+    const existing = prevGroups.find((g) => g.id === groupId);
     if (!existing) return;
 
-    const duplicate = groups.some(
+    const duplicate = prevGroups.some(
       (g) => g.id !== groupId && g.name.toLowerCase() === cleanName.toLowerCase()
     );
     if (duplicate) return;
 
     const oldName = existing.name;
-
-    setGroups((prev) =>
-      prev.map((g) =>
-        g.id === groupId
-          ? {
-              ...g,
-              name: cleanName,
-              icon: updates.icon ?? g.icon,
-              description: updates.description ?? g.description,
-            }
-          : g
-      )
+    const nextGroups = prevGroups.map((g) =>
+      g.id === groupId
+        ? {
+            ...g,
+            name: cleanName,
+            icon: updates.icon ?? g.icon,
+            description: updates.description ?? g.description,
+          }
+        : g
     );
+    groupsRef.current = nextGroups;
+    setGroups(nextGroups);
 
+    let nextRecipes = recipesRef.current;
     if (oldName !== cleanName) {
-      setRecipes((prev) =>
-        prev.map((r) => {
-          if (!r.groups.includes(oldName)) return r;
-          const mapped = r.groups.map((grp) => (grp === oldName ? cleanName : grp));
-          return { ...r, groups: Array.from(new Set(mapped)) };
-        })
-      );
+      nextRecipes = nextRecipes.map((r) => {
+        if (!r.groups.includes(oldName)) return r;
+        const mapped = r.groups.map((grp) => (grp === oldName ? cleanName : grp));
+        return { ...r, groups: Array.from(new Set(mapped)) };
+      });
+      recipesRef.current = nextRecipes;
+      setRecipes(nextRecipes);
 
       setSelectedRecipe((prev) => {
         if (!prev || !prev.groups.includes(oldName)) return prev;
@@ -320,65 +538,94 @@ export default function App() {
       }
     }
 
+    scheduleGitHubSave(
+      nextRecipes,
+      nextGroups,
+      shoppingRef.current,
+      `Zmieniono grupę: ${oldName} -> ${cleanName}`
+    );
+
     showQuickMoveToast(`Zaktualizowano grupę „${cleanName}”`);
   };
 
   const handleDeleteGroup = (groupId: string, groupName: string) => {
-    setGroups((prev) => prev.filter((g) => g.id !== groupId));
-    // Remove group reference from recipes
-    setRecipes((prev) =>
-      prev.map((r) => ({
-        ...r,
-        groups: r.groups.filter((g) => g !== groupName),
-      }))
-    );
+    if (!canEdit) return;
+    const nextGroups = groupsRef.current.filter((g) => g.id !== groupId);
+    const nextRecipes = recipesRef.current.map((r) => ({
+      ...r,
+      groups: r.groups.filter((g) => g !== groupName),
+    }));
+    groupsRef.current = nextGroups;
+    recipesRef.current = nextRecipes;
+    setGroups(nextGroups);
+    setRecipes(nextRecipes);
     if (selectedGroup === groupName) {
       setSelectedGroup('all');
     }
-  };
-
-  const showQuickMoveToast = (message: string) => {
-    setMoveToast(message);
-    setTimeout(() => setMoveToast(null), 2600);
+    scheduleGitHubSave(
+      nextRecipes,
+      nextGroups,
+      shoppingRef.current,
+      `Usunięto grupę: ${groupName}`
+    );
   };
 
   const handleReorderGroups = (fromGroupId: string, toGroupId: string) => {
-    if (fromGroupId === toGroupId) return;
-    setGroups((prev) => {
-      const fromIndex = prev.findIndex((g) => g.id === fromGroupId);
-      const toIndex = prev.findIndex((g) => g.id === toGroupId);
-      if (fromIndex < 0 || toIndex < 0) return prev;
-      const updated = [...prev];
-      const [moved] = updated.splice(fromIndex, 1);
-      updated.splice(toIndex, 0, moved);
-      return updated;
-    });
+    if (!canEdit || fromGroupId === toGroupId) return;
+    const prev = groupsRef.current;
+    const fromIndex = prev.findIndex((g) => g.id === fromGroupId);
+    const toIndex = prev.findIndex((g) => g.id === toGroupId);
+    if (fromIndex < 0 || toIndex < 0) return;
+    const updated = [...prev];
+    const [moved] = updated.splice(fromIndex, 1);
+    updated.splice(toIndex, 0, moved);
+    groupsRef.current = updated;
+    setGroups(updated);
+    scheduleGitHubSave(
+      recipesRef.current,
+      updated,
+      shoppingRef.current,
+      'Zmiana kolejności grup'
+    );
   };
 
   const handleMoveGroup = (groupId: string, direction: 'up' | 'down') => {
-    setGroups((prev) => {
-      const idx = prev.findIndex((g) => g.id === groupId);
-      if (idx < 0) return prev;
-      const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
-      if (targetIdx < 0 || targetIdx >= prev.length) return prev;
-      const updated = [...prev];
-      const [moved] = updated.splice(idx, 1);
-      updated.splice(targetIdx, 0, moved);
-      return updated;
-    });
+    if (!canEdit) return;
+    const prev = groupsRef.current;
+    const idx = prev.findIndex((g) => g.id === groupId);
+    if (idx < 0) return;
+    const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= prev.length) return;
+    const updated = [...prev];
+    const [moved] = updated.splice(idx, 1);
+    updated.splice(targetIdx, 0, moved);
+    groupsRef.current = updated;
+    setGroups(updated);
+    scheduleGitHubSave(
+      recipesRef.current,
+      updated,
+      shoppingRef.current,
+      'Zmiana kolejności grup'
+    );
   };
 
   const handleReorderRecipes = (fromRecipeId: string, toRecipeId: string) => {
-    if (fromRecipeId === toRecipeId) return;
-    setRecipes((prev) => {
-      const fromIndex = prev.findIndex((r) => r.id === fromRecipeId);
-      const toIndex = prev.findIndex((r) => r.id === toRecipeId);
-      if (fromIndex < 0 || toIndex < 0) return prev;
-      const updated = [...prev];
-      const [moved] = updated.splice(fromIndex, 1);
-      updated.splice(toIndex, 0, moved);
-      return updated;
-    });
+    if (!canEdit || fromRecipeId === toRecipeId) return;
+    const prev = recipesRef.current;
+    const fromIndex = prev.findIndex((r) => r.id === fromRecipeId);
+    const toIndex = prev.findIndex((r) => r.id === toRecipeId);
+    if (fromIndex < 0 || toIndex < 0) return;
+    const updated = [...prev];
+    const [moved] = updated.splice(fromIndex, 1);
+    updated.splice(toIndex, 0, moved);
+    recipesRef.current = updated;
+    setRecipes(updated);
+    scheduleGitHubSave(
+      updated,
+      groupsRef.current,
+      shoppingRef.current,
+      'Zmiana kolejności przepisów'
+    );
   };
 
   const handleMoveRecipe = (
@@ -386,8 +633,9 @@ export default function App() {
     direction: 'up' | 'down' | 'prev' | 'next',
     visibleList?: Recipe[]
   ) => {
+    if (!canEdit) return;
     const offset = direction === 'up' || direction === 'prev' ? -1 : 1;
-    const list = visibleList && visibleList.length > 0 ? visibleList : recipes;
+    const list = visibleList && visibleList.length > 0 ? visibleList : recipesRef.current;
     const currentIdx = list.findIndex((r) => r.id === recipeId);
     if (currentIdx < 0) return;
     const targetIdx = currentIdx + offset;
@@ -397,24 +645,25 @@ export default function App() {
   };
 
   const handleDropRecipeOnGroup = (recipeId: string, targetGroupName: string) => {
-    const targetRecipe = recipes.find((r) => r.id === recipeId);
+    if (!canEdit) return;
+    const targetRecipe = recipesRef.current.find((r) => r.id === recipeId);
     if (!targetRecipe) return;
 
     const isFilteredMove =
       selectedGroup !== 'all' && selectedGroup !== targetGroupName;
 
-    setRecipes((prev) =>
-      prev.map((r) => {
-        if (r.id !== recipeId) return r;
-        let nextGroups = r.groups.includes(targetGroupName)
-          ? [...r.groups]
-          : [...r.groups, targetGroupName];
-        if (isFilteredMove) {
-          nextGroups = nextGroups.filter((g) => g !== selectedGroup);
-        }
-        return { ...r, groups: nextGroups };
-      })
-    );
+    const nextRecipes = recipesRef.current.map((r) => {
+      if (r.id !== recipeId) return r;
+      let nextGroups = r.groups.includes(targetGroupName)
+        ? [...r.groups]
+        : [...r.groups, targetGroupName];
+      if (isFilteredMove) {
+        nextGroups = nextGroups.filter((g) => g !== selectedGroup);
+      }
+      return { ...r, groups: nextGroups };
+    });
+    recipesRef.current = nextRecipes;
+    setRecipes(nextRecipes);
 
     if (selectedRecipe?.id === recipeId) {
       setSelectedRecipe((prev) => {
@@ -428,6 +677,13 @@ export default function App() {
         return { ...prev, groups: nextGroups };
       });
     }
+
+    scheduleGitHubSave(
+      nextRecipes,
+      groupsRef.current,
+      shoppingRef.current,
+      `Przeniesiono przepis „${targetRecipe.title}” do grupy „${targetGroupName}”`
+    );
 
     showQuickMoveToast(
       isFilteredMove
@@ -502,7 +758,7 @@ export default function App() {
     try {
       await exportRecipeToDocx(recipe);
     } catch (err) {
-      alert('Błąd podczas eksportu do pliku Word: ' + (err as Error).message);
+      showQuickMoveToast('Błąd eksportu Word: ' + (err as Error).message);
     }
   };
 
@@ -517,40 +773,64 @@ export default function App() {
     shoppingList?: ShoppingItem[];
     mode: 'merge' | 'replace';
   }) => {
+    if (!canEdit) {
+      showQuickMoveToast('Import jest dostępny tylko dla zalogowanego właściciela bazy.');
+      return;
+    }
+
     let finalRecipes: Recipe[] = [];
     let finalGroups: RecipeGroup[] = [];
     let finalShopping: ShoppingItem[] = [];
 
     if (data.mode === 'replace') {
       finalRecipes = data.recipes;
-      finalGroups = data.groups?.length ? data.groups : groups;
-      finalShopping = data.shoppingList?.length ? data.shoppingList : [];
+      finalGroups = data.groups?.length ? data.groups : groupsRef.current;
+      finalShopping = data.shoppingList?.length ? data.shoppingList : shoppingRef.current;
+      recipesRef.current = finalRecipes;
       setRecipes(finalRecipes);
-      if (data.groups?.length) setGroups(finalGroups);
-      if (data.shoppingList?.length) setShoppingList(finalShopping);
+      if (data.groups?.length) {
+        groupsRef.current = finalGroups;
+        setGroups(finalGroups);
+      }
+      if (data.shoppingList?.length) {
+        shoppingRef.current = finalShopping;
+        setShoppingList(finalShopping);
+      }
     } else {
       // Merge unique by title or ID
-      const existingIds = new Set(recipes.map((r) => r.id));
+      const existingIds = new Set(recipesRef.current.map((r) => r.id));
       const toAdd = data.recipes.filter((r) => !existingIds.has(r.id));
-      finalRecipes = [...toAdd, ...recipes];
+      finalRecipes = [...toAdd, ...recipesRef.current];
+      recipesRef.current = finalRecipes;
       setRecipes(finalRecipes);
 
       if (data.groups?.length) {
-        const existingNames = new Set(groups.map((g) => g.name.toLowerCase()));
+        const existingNames = new Set(groupsRef.current.map((g) => g.name.toLowerCase()));
         const toAddGroups = data.groups.filter((g) => !existingNames.has(g.name.toLowerCase()));
-        finalGroups = [...groups, ...toAddGroups];
+        finalGroups = [...groupsRef.current, ...toAddGroups];
+        groupsRef.current = finalGroups;
         setGroups(finalGroups);
       } else {
-        finalGroups = groups;
+        finalGroups = groupsRef.current;
       }
 
       if (data.shoppingList?.length) {
-        finalShopping = [...data.shoppingList, ...shoppingList];
+        finalShopping = [...data.shoppingList, ...shoppingRef.current];
+        shoppingRef.current = finalShopping;
         setShoppingList(finalShopping);
       } else {
-        finalShopping = shoppingList;
+        finalShopping = shoppingRef.current;
       }
     }
+
+    scheduleGitHubSave(
+      finalRecipes,
+      finalGroups,
+      finalShopping,
+      data.mode === 'replace'
+        ? `Import (zastąpienie) bazy przepisów: ${finalRecipes.length}`
+        : `Import (połączenie) przepisów: ${finalRecipes.length}`
+    );
 
     // Workflow: Immediately compile upon upload/sync
     if (autoCompileOnSync) {
@@ -602,7 +882,33 @@ export default function App() {
         onOpenCompilationWorkflow={() => setIsCompilationModalOpen(true)}
         compilationStatus={compilationReport?.status || 'success'}
         isCompiling={isCompiling}
+        canEdit={canEdit}
+        githubDbConfigured={isGitHubDbActive}
+        githubIsOwner={Boolean(githubStatus?.isOwner)}
+        githubSyncing={githubSyncing}
+        onOpenGitHubDb={() => setIsGitHubModalOpen(true)}
       />
+
+      {/* Read-only visitor banner when GitHub DB is connected */}
+      {isGitHubDbActive && !githubStatus?.isOwner && (
+        <div className="no-print bg-amber-50 border-b border-amber-200/80 text-amber-950">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+              <span className="truncate">
+                Tryb publiczny tylko do odczytu. Modyfikacja bazy JSON na GitHub wymaga logowania właściciela.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsGitHubModalOpen(true)}
+              className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0 transition-colors"
+            >
+              Zaloguj się przez GitHub
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Main Content Area */}
       <main className="flex-1 no-print">
@@ -644,6 +950,8 @@ export default function App() {
               setIsGroupsModalOpen(true);
             }}
             onAddIngredientsToShopping={handleAddIngredientsToShopping}
+            canEdit={canEdit}
+            onOpenGitHubDb={() => setIsGitHubModalOpen(true)}
           />
         ) : currentTab === 'shopping' ? (
           /* Shopping List Tab */
@@ -670,6 +978,7 @@ export default function App() {
               onExportWord={handleExportWord}
               onExportJson={handleExportJsonSingle}
               onAddIngredientsToShopping={handleAddIngredientsToShopping}
+              canEdit={canEdit}
             />
           </div>
         ) : (
@@ -691,23 +1000,41 @@ export default function App() {
 
                 {/* Quick Action Badges */}
                 <div className="flex items-center gap-3 mt-6 flex-wrap">
-                  <button
-                    onClick={() => {
-                      setEditingRecipe(null);
-                      setIsRecipeFormOpen(true);
-                    }}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-md transition-colors"
-                  >
-                    <Plus className="w-4 h-4 stroke-[2.5]" />
-                    Dodaj nowy przepis
-                  </button>
+                  {canEdit ? (
+                    <button
+                      onClick={() => {
+                        setEditingRecipe(null);
+                        setIsRecipeFormOpen(true);
+                      }}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-md transition-colors"
+                    >
+                      <Plus className="w-4 h-4 stroke-[2.5]" />
+                      Dodaj nowy przepis
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => setIsGitHubModalOpen(true)}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 font-semibold text-xs transition-colors"
+                    >
+                      <Lock className="w-4 h-4" />
+                      Zaloguj się, aby edytować
+                    </button>
+                  )}
 
                   <button
                     onClick={() => setIsGroupsModalOpen(true)}
                     className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-medium text-xs border border-stone-700 transition-colors"
                   >
                     <FolderHeart className="w-4 h-4 text-amber-400" />
-                    Zarządzaj grupami ({groups.length})
+                    {canEdit ? `Zarządzaj grupami (${groups.length})` : `Grupy (${groups.length})`}
+                  </button>
+
+                  <button
+                    onClick={() => setIsGitHubModalOpen(true)}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-medium text-xs border border-stone-700 transition-colors"
+                  >
+                    <Database className="w-4 h-4 text-emerald-400" />
+                    {isGitHubDbActive ? 'Baza GitHub (aktywna)' : 'Połącz bazę GitHub'}
                   </button>
 
                   <button
@@ -751,9 +1078,11 @@ export default function App() {
 
                 {/* Filter info */}
                 <div className="flex items-center gap-3 text-xs text-stone-500 justify-end flex-wrap">
-                  <span className="text-[11px] text-stone-400 hidden sm:inline">
-                    Przeciągnij karty lub grupy albo użyj strzałek, aby zmienić kolejność
-                  </span>
+                  {canEdit && (
+                    <span className="text-[11px] text-stone-400 hidden sm:inline">
+                      Przeciągnij karty lub grupy albo użyj strzałek, aby zmienić kolejność
+                    </span>
+                  )}
                   <span className="font-medium">
                     Znaleziono: <strong className="text-stone-900">{filteredRecipes.length}</strong> {filteredRecipes.length === 1 ? 'przepis' : 'przepisów'}
                   </span>
@@ -782,14 +1111,16 @@ export default function App() {
                   return (
                     <button
                       key={group.id}
-                      draggable
+                      draggable={canEdit}
                       onDragStart={(e) => {
+                        if (!canEdit) return;
                         setDraggedGroupId(group.id);
                         setDraggedRecipeId(null);
                         e.dataTransfer.effectAllowed = 'move';
                         e.dataTransfer.setData('text/plain', `group:${group.id}`);
                       }}
                       onDragOver={(e) => {
+                        if (!canEdit) return;
                         if (draggedGroupId || draggedRecipeId) {
                           e.preventDefault();
                           e.dataTransfer.dropEffect = 'move';
@@ -804,6 +1135,7 @@ export default function App() {
                         }
                       }}
                       onDrop={(e) => {
+                        if (!canEdit) return;
                         e.preventDefault();
                         if (draggedGroupId && draggedGroupId !== group.id) {
                           handleReorderGroups(draggedGroupId, group.id);
@@ -819,7 +1151,11 @@ export default function App() {
                         setDragOverGroupId(null);
                       }}
                       onClick={() => setSelectedGroup(group.name)}
-                      title="Kliknij, aby filtrować. Przeciągnij grupę, aby zmienić kolejność, lub upuść tu przepis."
+                      title={
+                        canEdit
+                          ? 'Kliknij, aby filtrować. Przeciągnij grupę, aby zmienić kolejność, lub upuść tu przepis.'
+                          : 'Kliknij, aby filtrować przepisy'
+                      }
                       className={`group/tab px-3 py-1.5 rounded-xl font-medium transition-all shrink-0 whitespace-nowrap flex items-center gap-1.5 ${
                         isDraggingThisGroup
                           ? 'opacity-45 scale-95'
@@ -832,11 +1168,13 @@ export default function App() {
                           : 'bg-white text-stone-600 border border-stone-200 hover:border-stone-300'
                       }`}
                     >
-                      <GripVertical
-                        className={`w-3 h-3 cursor-grab active:cursor-grabbing shrink-0 ${
-                          isSelected ? 'text-amber-200' : 'text-stone-300 group-hover/tab:text-stone-500'
-                        }`}
-                      />
+                      {canEdit && (
+                        <GripVertical
+                          className={`w-3 h-3 cursor-grab active:cursor-grabbing shrink-0 ${
+                            isSelected ? 'text-amber-200' : 'text-stone-300 group-hover/tab:text-stone-500'
+                          }`}
+                        />
+                      )}
                       <span>{group.icon || '📁'}</span>
                       <span>{group.name}</span>
                       <span className={`text-[10px] tabular-nums ${isSelected ? 'text-amber-100' : 'text-stone-400'}`}>
@@ -846,7 +1184,7 @@ export default function App() {
                   );
                 })}
 
-                {selectedGroup !== 'all' && (() => {
+                {canEdit && selectedGroup !== 'all' && (() => {
                   const activeIdx = groups.findIndex((g) => g.name === selectedGroup);
                   const activeGroup = activeIdx >= 0 ? groups[activeIdx] : null;
                   if (!activeGroup) return null;
@@ -889,16 +1227,18 @@ export default function App() {
                   );
                 })()}
 
-                <button
-                  onClick={() => {
-                    setInitialEditGroupId(null);
-                    setIsGroupsModalOpen(true);
-                  }}
-                  className="px-2.5 py-1.5 rounded-xl text-amber-700 hover:bg-amber-50 font-semibold transition-colors shrink-0 whitespace-nowrap flex items-center gap-1"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Nowa grupa
-                </button>
+                {canEdit && (
+                  <button
+                    onClick={() => {
+                      setInitialEditGroupId(null);
+                      setIsGroupsModalOpen(true);
+                    }}
+                    className="px-2.5 py-1.5 rounded-xl text-amber-700 hover:bg-amber-50 font-semibold transition-colors shrink-0 whitespace-nowrap flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Nowa grupa
+                  </button>
+                )}
               </div>
             </div>
 
@@ -923,15 +1263,17 @@ export default function App() {
                       Pokaż wszystkie przepisy
                     </button>
                   )}
-                  <button
-                    onClick={() => {
-                      setEditingRecipe(null);
-                      setIsRecipeFormOpen(true);
-                    }}
-                    className="px-3.5 py-1.5 text-xs font-semibold text-white bg-stone-900 rounded-lg hover:bg-stone-800"
-                  >
-                    Dodaj przepis do tej grupy
-                  </button>
+                  {canEdit && (
+                    <button
+                      onClick={() => {
+                        setEditingRecipe(null);
+                        setIsRecipeFormOpen(true);
+                      }}
+                      className="px-3.5 py-1.5 text-xs font-semibold text-white bg-stone-900 rounded-lg hover:bg-stone-800"
+                    >
+                      Dodaj przepis do tej grupy
+                    </button>
+                  )}
                 </div>
               </div>
             ) : (
@@ -949,44 +1291,65 @@ export default function App() {
                     onPrintA4={handleOpenPrintA4}
                     onExportWord={handleExportWord}
                     onAddAllToShopping={(rec) => handleAddIngredientsToShopping(rec, rec.ingredients)}
-                    canMovePrev={idx > 0}
-                    canMoveNext={idx < filteredRecipes.length - 1}
+                    canEdit={canEdit}
+                    canMovePrev={canEdit && idx > 0}
+                    canMoveNext={canEdit && idx < filteredRecipes.length - 1}
                     onMovePrev={() => handleMoveRecipe(recipe.id, 'prev', filteredRecipes)}
                     onMoveNext={() => handleMoveRecipe(recipe.id, 'next', filteredRecipes)}
-                    isDragging={draggedRecipeId === recipe.id}
-                    isDragOver={dragOverRecipeId === recipe.id && draggedRecipeId !== recipe.id}
-                    onDragStart={(e) => {
-                      setDraggedRecipeId(recipe.id);
-                      setDraggedGroupId(null);
-                      e.dataTransfer.effectAllowed = 'move';
-                      e.dataTransfer.setData('text/plain', `recipe:${recipe.id}`);
-                    }}
-                    onDragOver={(e) => {
-                      if (!draggedRecipeId) return;
-                      e.preventDefault();
-                      e.dataTransfer.dropEffect = 'move';
-                      if (dragOverRecipeId !== recipe.id) {
-                        setDragOverRecipeId(recipe.id);
-                      }
-                    }}
-                    onDragLeave={() => {
-                      if (dragOverRecipeId === recipe.id) {
-                        setDragOverRecipeId(null);
-                      }
-                    }}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      if (draggedRecipeId && draggedRecipeId !== recipe.id) {
-                        handleReorderRecipes(draggedRecipeId, recipe.id);
-                      }
-                      setDraggedRecipeId(null);
-                      setDragOverRecipeId(null);
-                    }}
-                    onDragEnd={() => {
-                      setDraggedRecipeId(null);
-                      setDragOverRecipeId(null);
-                      setDragOverGroupId(null);
-                    }}
+                    isDragging={canEdit && draggedRecipeId === recipe.id}
+                    isDragOver={canEdit && dragOverRecipeId === recipe.id && draggedRecipeId !== recipe.id}
+                    onDragStart={
+                      canEdit
+                        ? (e) => {
+                            setDraggedRecipeId(recipe.id);
+                            setDraggedGroupId(null);
+                            e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', `recipe:${recipe.id}`);
+                          }
+                        : undefined
+                    }
+                    onDragOver={
+                      canEdit
+                        ? (e) => {
+                            if (!draggedRecipeId) return;
+                            e.preventDefault();
+                            e.dataTransfer.dropEffect = 'move';
+                            if (dragOverRecipeId !== recipe.id) {
+                              setDragOverRecipeId(recipe.id);
+                            }
+                          }
+                        : undefined
+                    }
+                    onDragLeave={
+                      canEdit
+                        ? () => {
+                            if (dragOverRecipeId === recipe.id) {
+                              setDragOverRecipeId(null);
+                            }
+                          }
+                        : undefined
+                    }
+                    onDrop={
+                      canEdit
+                        ? (e) => {
+                            e.preventDefault();
+                            if (draggedRecipeId && draggedRecipeId !== recipe.id) {
+                              handleReorderRecipes(draggedRecipeId, recipe.id);
+                            }
+                            setDraggedRecipeId(null);
+                            setDragOverRecipeId(null);
+                          }
+                        : undefined
+                    }
+                    onDragEnd={
+                      canEdit
+                        ? () => {
+                            setDraggedRecipeId(null);
+                            setDragOverRecipeId(null);
+                            setDragOverGroupId(null);
+                          }
+                        : undefined
+                    }
                   />
                 ))}
               </div>
@@ -1070,6 +1433,36 @@ export default function App() {
           setSelectedGroup(grpName);
           setCurrentTab('recipes');
           setSelectedRecipe(null);
+        }}
+        canEdit={canEdit}
+      />
+
+      <GitHubDbModal
+        isOpen={isGitHubModalOpen}
+        onClose={() => setIsGitHubModalOpen(false)}
+        status={githubStatus}
+        isSyncing={githubSyncing}
+        lastSavedAt={githubLastSavedAt}
+        lastCommitUrl={githubLastCommitUrl}
+        autoSyncEnabled={githubAutoSync}
+        onToggleAutoSync={setGithubAutoSync}
+        recipes={recipes}
+        groups={groups}
+        shoppingList={shoppingList}
+        onRefreshStatus={refreshGitHubStatus}
+        onPullFromGitHub={() => pullFromGitHub(true)}
+        onPushToGitHub={(msg) =>
+          queueGitHubSave(
+            recipesRef.current,
+            groupsRef.current,
+            shoppingRef.current,
+            msg || 'Zapis bazy przepisów'
+          )
+        }
+        onRepoInitialized={async (sha, savedAt, commitUrl) => {
+          githubShaRef.current = sha;
+          setGithubLastSavedAt(savedAt);
+          setGithubLastCommitUrl(commitUrl);
         }}
       />
 

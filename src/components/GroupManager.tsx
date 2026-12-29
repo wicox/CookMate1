@@ -11,6 +11,7 @@ import {
   GripVertical,
   ChevronUp,
   ChevronDown,
+  Lock,
 } from 'lucide-react';
 import type { RecipeGroup, Recipe } from '../types/recipe';
 
@@ -29,6 +30,7 @@ interface GroupManagerProps {
   onSelectGroupFilter: (groupName: string) => void;
   onMoveGroup: (groupId: string, direction: 'up' | 'down') => void;
   onReorderGroups: (fromGroupId: string, toGroupId: string) => void;
+  canEdit?: boolean;
 }
 
 export const GroupManager: React.FC<GroupManagerProps> = ({
@@ -43,6 +45,7 @@ export const GroupManager: React.FC<GroupManagerProps> = ({
   onSelectGroupFilter,
   onMoveGroup,
   onReorderGroups,
+  canEdit = true,
 }) => {
   const [newGroupName, setNewGroupName] = useState('');
   const [newGroupIcon, setNewGroupIcon] = useState('🍲');
@@ -159,55 +162,62 @@ export const GroupManager: React.FC<GroupManagerProps> = ({
         {/* Content Body */}
         <div className="p-6 space-y-6 overflow-y-auto">
           
-          {/* Create new group */}
-          <form onSubmit={handleCreate} className="p-4 bg-stone-50 rounded-2xl border border-stone-200">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-stone-800 mb-2 flex items-center gap-1.5">
-              <Plus className="w-4 h-4 text-amber-600" />
-              Utwórz nową grupę
-            </h3>
+          {/* Create new group or read-only note */}
+          {canEdit ? (
+            <form onSubmit={handleCreate} className="p-4 bg-stone-50 rounded-2xl border border-stone-200">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-stone-800 mb-2 flex items-center gap-1.5">
+                <Plus className="w-4 h-4 text-amber-600" />
+                Utwórz nową grupę
+              </h3>
 
-            <div className="space-y-3">
-              <div className="flex gap-2">
-                {/* Emoji selector */}
-                <select
-                  value={newGroupIcon}
-                  onChange={(e) => setNewGroupIcon(e.target.value)}
-                  className="w-14 text-base px-2 py-2 rounded-xl border border-stone-300 bg-white text-center cursor-pointer"
-                  title="Wybierz ikonę grupy"
-                >
-                  {commonIcons.map((ic) => (
-                    <option key={ic} value={ic}>
-                      {ic}
-                    </option>
-                  ))}
-                </select>
+              <div className="space-y-3">
+                <div className="flex gap-2">
+                  {/* Emoji selector */}
+                  <select
+                    value={newGroupIcon}
+                    onChange={(e) => setNewGroupIcon(e.target.value)}
+                    className="w-14 text-base px-2 py-2 rounded-xl border border-stone-300 bg-white text-center cursor-pointer"
+                    title="Wybierz ikonę grupy"
+                  >
+                    {commonIcons.map((ic) => (
+                      <option key={ic} value={ic}>
+                        {ic}
+                      </option>
+                    ))}
+                  </select>
+
+                  <input
+                    type="text"
+                    required
+                    placeholder="Nazwa grupy (np. Wigilia, Grill, Śniadania)..."
+                    value={newGroupName}
+                    onChange={(e) => setNewGroupName(e.target.value)}
+                    className="flex-1 text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                  />
+
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-semibold shrink-0 transition-colors"
+                  >
+                    Dodaj
+                  </button>
+                </div>
 
                 <input
                   type="text"
-                  required
-                  placeholder="Nazwa grupy (np. Wigilia, Grill, Śniadania)..."
-                  value={newGroupName}
-                  onChange={(e) => setNewGroupName(e.target.value)}
-                  className="flex-1 text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
+                  placeholder="Opcjonalny opis grupy (np. Tradycyjne dania wigilijne)..."
+                  value={newGroupDesc}
+                  onChange={(e) => setNewGroupDesc(e.target.value)}
+                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-stone-300 bg-white focus:outline-none focus:ring-1 focus:ring-amber-500"
                 />
-
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-semibold shrink-0 transition-colors"
-                >
-                  Dodaj
-                </button>
               </div>
-
-              <input
-                type="text"
-                placeholder="Opcjonalny opis grupy (np. Tradycyjne dania wigilijne)..."
-                value={newGroupDesc}
-                onChange={(e) => setNewGroupDesc(e.target.value)}
-                className="w-full text-xs px-3 py-1.5 rounded-lg border border-stone-300 bg-white focus:outline-none focus:ring-1 focus:ring-amber-500"
-              />
+            </form>
+          ) : (
+            <div className="p-3.5 bg-stone-50 rounded-2xl border border-stone-200 flex items-center gap-2.5 text-xs text-stone-600">
+              <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>Tryb tylko do odczytu. Zaloguj się jako właściciel przez GitHub, aby dodawać, zmieniać lub przesuwać grupy.</span>
             </div>
-          </form>
+          )}
 
           {/* Existing Groups List */}
           <div>
@@ -215,9 +225,11 @@ export const GroupManager: React.FC<GroupManagerProps> = ({
               <h3 className="text-xs font-bold uppercase tracking-wider text-stone-600">
                 Twoje grupy ({groups.length})
               </h3>
-              <span className="text-[11px] text-stone-400">
-                Przeciągnij lub użyj strzałek, aby przesunąć
-              </span>
+              {canEdit && (
+                <span className="text-[11px] text-stone-400">
+                  Przeciągnij lub użyj strzałek, aby przesunąć
+                </span>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -233,15 +245,15 @@ export const GroupManager: React.FC<GroupManagerProps> = ({
                 return (
                   <div
                     key={group.id}
-                    draggable={!isEditing}
+                    draggable={canEdit && !isEditing}
                     onDragStart={(e) => {
-                      if (isEditing) return;
+                      if (!canEdit || isEditing) return;
                       setDraggedGroupId(group.id);
                       e.dataTransfer.effectAllowed = 'move';
                       e.dataTransfer.setData('text/plain', group.id);
                     }}
                     onDragOver={(e) => {
-                      if (isEditing) return;
+                      if (!canEdit || isEditing) return;
                       e.preventDefault();
                       e.dataTransfer.dropEffect = 'move';
                       if (dragOverGroupId !== group.id) {
@@ -357,12 +369,14 @@ export const GroupManager: React.FC<GroupManagerProps> = ({
                     ) : (
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                          <span
-                            className="p-1 text-stone-300 hover:text-stone-600 cursor-grab active:cursor-grabbing shrink-0"
-                            title="Przeciągnij grupę, aby zmienić kolejność"
-                          >
-                            <GripVertical className="w-4 h-4" />
-                          </span>
+                          {canEdit && (
+                            <span
+                              className="p-1 text-stone-300 hover:text-stone-600 cursor-grab active:cursor-grabbing shrink-0"
+                              title="Przeciągnij grupę, aby zmienić kolejność"
+                            >
+                              <GripVertical className="w-4 h-4" />
+                            </span>
+                          )}
 
                           <div
                             onClick={() => {
@@ -393,37 +407,41 @@ export const GroupManager: React.FC<GroupManagerProps> = ({
                         </div>
 
                         <div className="flex items-center gap-1 shrink-0 ml-1">
-                          <button
-                            type="button"
-                            onClick={() => onMoveGroup(group.id, 'up')}
-                            disabled={idx === 0}
-                            className="p-1.5 text-stone-400 hover:text-stone-800 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none rounded-lg transition-colors"
-                            title="Przesuń grupę w górę"
-                            aria-label="Przesuń grupę w górę"
-                          >
-                            <ChevronUp className="w-4 h-4" />
-                          </button>
+                          {canEdit && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => onMoveGroup(group.id, 'up')}
+                                disabled={idx === 0}
+                                className="p-1.5 text-stone-400 hover:text-stone-800 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none rounded-lg transition-colors"
+                                title="Przesuń grupę w górę"
+                                aria-label="Przesuń grupę w górę"
+                              >
+                                <ChevronUp className="w-4 h-4" />
+                              </button>
 
-                          <button
-                            type="button"
-                            onClick={() => onMoveGroup(group.id, 'down')}
-                            disabled={idx === groups.length - 1}
-                            className="p-1.5 text-stone-400 hover:text-stone-800 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none rounded-lg transition-colors"
-                            title="Przesuń grupę w dół"
-                            aria-label="Przesuń grupę w dół"
-                          >
-                            <ChevronDown className="w-4 h-4" />
-                          </button>
+                              <button
+                                type="button"
+                                onClick={() => onMoveGroup(group.id, 'down')}
+                                disabled={idx === groups.length - 1}
+                                className="p-1.5 text-stone-400 hover:text-stone-800 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none rounded-lg transition-colors"
+                                title="Przesuń grupę w dół"
+                                aria-label="Przesuń grupę w dół"
+                              >
+                                <ChevronDown className="w-4 h-4" />
+                              </button>
 
-                          <button
-                            type="button"
-                            onClick={() => startEditingGroup(group)}
-                            className="p-1.5 text-stone-400 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition-colors"
-                            title="Edytuj nazwę i opis grupy"
-                            aria-label="Edytuj grupę"
-                          >
-                            <Edit2 className="w-4 h-4" />
-                          </button>
+                              <button
+                                type="button"
+                                onClick={() => startEditingGroup(group)}
+                                className="p-1.5 text-stone-400 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition-colors"
+                                title="Edytuj nazwę i opis grupy"
+                                aria-label="Edytuj grupę"
+                              >
+                                <Edit2 className="w-4 h-4" />
+                              </button>
+                            </>
+                          )}
 
                           <button
                             onClick={() => {
@@ -435,35 +453,37 @@ export const GroupManager: React.FC<GroupManagerProps> = ({
                             Pokaż
                           </button>
 
-                          {pendingDeleteId === group.id ? (
-                            <div className="flex items-center gap-1 ml-1">
+                          {canEdit && (
+                            pendingDeleteId === group.id ? (
+                              <div className="flex items-center gap-1 ml-1">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    onDeleteGroup(group.id, group.name);
+                                    setPendingDeleteId(null);
+                                  }}
+                                  className="px-2 py-1 text-[11px] font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
+                                >
+                                  Usuń
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setPendingDeleteId(null)}
+                                  className="px-2 py-1 text-[11px] font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-lg transition-colors"
+                                >
+                                  Nie
+                                </button>
+                              </div>
+                            ) : (
                               <button
                                 type="button"
-                                onClick={() => {
-                                  onDeleteGroup(group.id, group.name);
-                                  setPendingDeleteId(null);
-                                }}
-                                className="px-2 py-1 text-[11px] font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
+                                onClick={() => setPendingDeleteId(group.id)}
+                                className="p-1.5 text-stone-300 hover:text-red-600 rounded-lg transition-colors"
+                                title="Usuń grupę"
                               >
-                                Usuń
+                                <Trash2 className="w-4 h-4" />
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => setPendingDeleteId(null)}
-                                className="px-2 py-1 text-[11px] font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-lg transition-colors"
-                              >
-                                Nie
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setPendingDeleteId(group.id)}
-                              className="p-1.5 text-stone-300 hover:text-red-600 rounded-lg transition-colors"
-                              title="Usuń grupę"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                            )
                           )}
                         </div>
                       </div>

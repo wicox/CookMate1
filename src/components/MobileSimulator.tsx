@@ -25,6 +25,7 @@ import {
   Trash2,
   ChevronUp,
   ChevronDown,
+  Lock,
 } from 'lucide-react';
 import type { Recipe, RecipeGroup, ShoppingItem, Ingredient } from '../types/recipe';
 
@@ -52,6 +53,8 @@ interface MobileSimulatorProps {
   onMoveGroup: (groupId: string, direction: 'up' | 'down') => void;
   onEditGroup: (group: RecipeGroup) => void;
   onAddIngredientsToShopping: (recipe: Recipe, ingredients: Ingredient[]) => void;
+  canEdit?: boolean;
+  onOpenGitHubDb?: () => void;
 }
 
 export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
@@ -78,6 +81,8 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
   onMoveGroup,
   onEditGroup,
   onAddIngredientsToShopping,
+  canEdit = true,
+  onOpenGitHubDb,
 }) => {
   const [mobileTab, setMobileTab] = useState<'recipes' | 'shopping' | 'groups'>('recipes');
   const [searchQuery, setSearchQuery] = useState('');
@@ -204,20 +209,24 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
                     >
                       <FileText className="w-4 h-4" />
                     </button>
-                    <button
-                      onClick={() => onEditRecipe(selectedMobileRecipe)}
-                      className="p-1.5 rounded-lg text-stone-700 hover:bg-stone-100"
-                      title="Edytuj przepis"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => onDeleteRecipe(selectedMobileRecipe)}
-                      className="p-1.5 rounded-lg text-red-600 hover:bg-red-50"
-                      title="Usuń przepis"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    {canEdit && (
+                      <>
+                        <button
+                          onClick={() => onEditRecipe(selectedMobileRecipe)}
+                          className="p-1.5 rounded-lg text-stone-700 hover:bg-stone-100"
+                          title="Edytuj przepis"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => onDeleteRecipe(selectedMobileRecipe)}
+                          className="p-1.5 rounded-lg text-red-600 hover:bg-red-50"
+                          title="Usuń przepis"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -441,37 +450,39 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
                           {rec.groups[0] || 'Książka'}
                         </span>
 
-                        <div
-                          onClick={(e) => e.stopPropagation()}
-                          className="absolute top-2 right-2 flex items-center gap-0.5 bg-stone-900/70 backdrop-blur-xs text-white rounded-full p-0.5 shadow-sm"
-                        >
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onMoveRecipe(rec.id, 'up', filteredRecipes);
-                            }}
-                            disabled={idx === 0}
-                            className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none"
-                            title="Przesuń przepis wyżej"
-                            aria-label="Przesuń przepis wyżej"
+                        {canEdit && (
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="absolute top-2 right-2 flex items-center gap-0.5 bg-stone-900/70 backdrop-blur-xs text-white rounded-full p-0.5 shadow-sm"
                           >
-                            <ChevronUp className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onMoveRecipe(rec.id, 'down', filteredRecipes);
-                            }}
-                            disabled={idx === filteredRecipes.length - 1}
-                            className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none"
-                            title="Przesuń przepis niżej"
-                            aria-label="Przesuń przepis niżej"
-                          >
-                            <ChevronDown className="w-4 h-4" />
-                          </button>
-                        </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onMoveRecipe(rec.id, 'up', filteredRecipes);
+                              }}
+                              disabled={idx === 0}
+                              className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none"
+                              title="Przesuń przepis wyżej"
+                              aria-label="Przesuń przepis wyżej"
+                            >
+                              <ChevronUp className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onMoveRecipe(rec.id, 'down', filteredRecipes);
+                              }}
+                              disabled={idx === filteredRecipes.length - 1}
+                              className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none"
+                              title="Przesuń przepis niżej"
+                              aria-label="Przesuń przepis niżej"
+                            >
+                              <ChevronDown className="w-4 h-4" />
+                            </button>
+                          </div>
+                        )}
                       </div>
 
                       <div className="p-3">
@@ -585,12 +596,14 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
                   <h2 className="font-serif-culinary text-lg font-bold text-stone-900">
                     Grupy & Kolekcje
                   </h2>
-                  <button
-                    onClick={onOpenGroups}
-                    className="text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg"
-                  >
-                    + Nowa grupa
-                  </button>
+                  {canEdit && (
+                    <button
+                      onClick={onOpenGroups}
+                      className="text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg"
+                    >
+                      + Nowa grupa
+                    </button>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -616,35 +629,39 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
                           className="flex items-center gap-0.5 shrink-0"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <button
-                            type="button"
-                            onClick={() => onMoveGroup(grp.id, 'up')}
-                            disabled={idx === 0}
-                            className="w-8 h-8 flex items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none"
-                            title="Przesuń grupę wyżej"
-                            aria-label="Przesuń grupę wyżej"
-                          >
-                            <ChevronUp className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onMoveGroup(grp.id, 'down')}
-                            disabled={idx === groups.length - 1}
-                            className="w-8 h-8 flex items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none"
-                            title="Przesuń grupę niżej"
-                            aria-label="Przesuń grupę niżej"
-                          >
-                            <ChevronDown className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onEditGroup(grp)}
-                            className="w-8 h-8 flex items-center justify-center rounded-lg text-stone-500 hover:text-amber-700 hover:bg-amber-50"
-                            title="Edytuj nazwę grupy"
-                            aria-label="Edytuj nazwę grupy"
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </button>
+                          {canEdit && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => onMoveGroup(grp.id, 'up')}
+                                disabled={idx === 0}
+                                className="w-8 h-8 flex items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none"
+                                title="Przesuń grupę wyżej"
+                                aria-label="Przesuń grupę wyżej"
+                              >
+                                <ChevronUp className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onMoveGroup(grp.id, 'down')}
+                                disabled={idx === groups.length - 1}
+                                className="w-8 h-8 flex items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none"
+                                title="Przesuń grupę niżej"
+                                aria-label="Przesuń grupę niżej"
+                              >
+                                <ChevronDown className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onEditGroup(grp)}
+                                className="w-8 h-8 flex items-center justify-center rounded-lg text-stone-500 hover:text-amber-700 hover:bg-amber-50"
+                                title="Edytuj nazwę grupy"
+                                aria-label="Edytuj nazwę grupy"
+                              >
+                                <Edit2 className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
                           <ChevronRight className="w-4 h-4 text-stone-400 ml-0.5" />
                         </div>
                       </div>
@@ -703,15 +720,28 @@ export const MobileSimulator: React.FC<MobileSimulatorProps> = ({
               <span className="text-[10px] font-medium tracking-tight mt-0.5">Grupy</span>
             </button>
 
-            <button
-              onClick={onOpenNewRecipe}
-              className="flex flex-col items-center justify-center min-h-[44px] text-amber-700"
-            >
-              <div className="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-xs">
-                <Plus className="w-4 h-4 stroke-[2.5]" />
-              </div>
-              <span className="text-[10px] font-medium tracking-tight mt-0.5">Dodaj</span>
-            </button>
+            {canEdit ? (
+              <button
+                onClick={onOpenNewRecipe}
+                className="flex flex-col items-center justify-center min-h-[44px] text-amber-700"
+              >
+                <div className="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-xs">
+                  <Plus className="w-4 h-4 stroke-[2.5]" />
+                </div>
+                <span className="text-[10px] font-medium tracking-tight mt-0.5">Dodaj</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => onOpenGitHubDb?.()}
+                className="flex flex-col items-center justify-center min-h-[44px] text-stone-500"
+                title="Zaloguj się przez GitHub, aby edytować"
+              >
+                <div className="w-6 h-6 rounded-full bg-stone-200 text-stone-600 flex items-center justify-center">
+                  <Lock className="w-3.5 h-3.5" />
+                </div>
+                <span className="text-[10px] font-medium tracking-tight mt-0.5">Zaloguj</span>
+              </button>
+            )}
           </div>
 
         </div>

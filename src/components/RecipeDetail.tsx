@@ -31,6 +31,7 @@ interface RecipeDetailProps {
   onExportWord: (recipe: Recipe) => void;
   onExportJson: (recipe: Recipe) => void;
   onAddIngredientsToShopping: (recipe: Recipe, ingredientsToAdd: Ingredient[]) => void;
+  canEdit?: boolean;
 }
 
 export const RecipeDetail: React.FC<RecipeDetailProps> = ({
@@ -42,6 +43,7 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({
   onExportWord,
   onExportJson,
   onAddIngredientsToShopping,
+  canEdit = true,
 }) => {
   // Dynamic portion multiplier
   const [servings, setServings] = useState<number>(recipe.servings || 4);
@@ -182,22 +184,26 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({
             <span className="hidden sm:inline">Pobierz</span> JSON
           </button>
 
-          <button
-            onClick={() => onEdit(recipe)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium bg-stone-900 hover:bg-stone-800 text-white px-3.5 py-2 rounded-xl transition-colors shadow-xs"
-          >
-            <Edit2 className="w-3.5 h-3.5 text-amber-400" />
-            Edytuj
-          </button>
+          {canEdit && (
+            <>
+              <button
+                onClick={() => onEdit(recipe)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium bg-stone-900 hover:bg-stone-800 text-white px-3.5 py-2 rounded-xl transition-colors shadow-xs"
+              >
+                <Edit2 className="w-3.5 h-3.5 text-amber-400" />
+                Edytuj
+              </button>
 
-          <button
-            onClick={() => onDelete(recipe)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-2 rounded-xl transition-colors shadow-xs"
-            title="Usuń ten przepis"
-          >
-            <Trash2 className="w-3.5 h-3.5 text-red-600" />
-            <span className="hidden sm:inline">Usuń</span>
-          </button>
+              <button
+                onClick={() => onDelete(recipe)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-2 rounded-xl transition-colors shadow-xs"
+                title="Usuń ten przepis"
+              >
+                <Trash2 className="w-3.5 h-3.5 text-red-600" />
+                <span className="hidden sm:inline">Usuń</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
