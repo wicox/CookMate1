@@ -1,26 +1,8 @@
 {
-  "version": "1.0",
-  "exportedAt": "2026-12-12T20:45:00.000Z",
-  "groups": [
-    {
-      "id": "swieta",
-      "name": "Święta",
-      "icon": "🎄",
-      "description": "Przepisy świąteczne z kolekcji rodzinnej"
-    },
-    {
-      "id": "wigilia",
-      "name": "Wigilia",
-      "icon": "🕯️",
-      "description": "Tradycyjne dania i przygotowania na Wigilię"
-    },
-    {
-      "id": "ogolne",
-      "name": "Ogólne",
-      "icon": "📖",
-      "description": "Domowe obiady, zupy i wypieki na co dzień"
-    }
-  ],
+  "version": "1.1",
+  "imageMode": "embedded",
+  "exportedAt": "2026-12-29T15:58:19.499Z",
+  "updatedBy": "wicox",
   "recipes": [
     {
       "id": "rec-imp-andrut-swieta",
@@ -31,14 +13,46 @@
       "cookTimeMinutes": 10,
       "servings": 12,
       "difficulty": "Łatwy",
-      "groups": ["Święta"],
+      "groups": [
+        "Święta"
+      ],
       "ingredients": [
-        { "id": "imp-1-1", "name": "Cukier", "amount": "1", "unit": "szklanki" },
-        { "id": "imp-1-2", "name": "Masło", "amount": "1", "unit": "szt." },
-        { "id": "imp-1-3", "name": "Mleko", "amount": "0.75", "unit": "szklanki" },
-        { "id": "imp-1-4", "name": "Kakao / czekolada", "amount": "3", "unit": "łyżki" },
-        { "id": "imp-1-5", "name": "Mleko w proszku", "amount": "8", "unit": "łyżki" },
-        { "id": "imp-1-6", "name": "Wafle tortowe", "amount": "1", "unit": "opakowanie" }
+        {
+          "id": "imp-1-1",
+          "name": "Cukier",
+          "amount": "1",
+          "unit": "szklanki"
+        },
+        {
+          "id": "imp-1-2",
+          "name": "Masło",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-1-3",
+          "name": "Mleko",
+          "amount": "0.75",
+          "unit": "szklanki"
+        },
+        {
+          "id": "imp-1-4",
+          "name": "Kakao / czekolada",
+          "amount": "3",
+          "unit": "łyżki"
+        },
+        {
+          "id": "imp-1-5",
+          "name": "Mleko w proszku",
+          "amount": "8",
+          "unit": "łyżki"
+        },
+        {
+          "id": "imp-1-6",
+          "name": "Wafle tortowe",
+          "amount": "1",
+          "unit": "opakowanie"
+        }
       ],
       "steps": [
         {
@@ -81,19 +95,63 @@
       "cookTimeMinutes": 10,
       "servings": 8,
       "difficulty": "Łatwy",
-      "groups": ["Święta"],
+      "groups": [
+        "Święta"
+      ],
       "ingredients": [
-        { "id": "imp-2-1", "name": "Jaja", "amount": "10", "unit": "szt." },
-        { "id": "imp-2-2", "name": "Chrzan Polonaise 60%", "amount": "3", "unit": "szt." },
-        { "id": "imp-2-3", "name": "Ocet", "amount": "4", "unit": "łyżki" },
-        { "id": "imp-2-4", "name": "Cukier", "amount": "4", "unit": "łyżki" },
-        { "id": "imp-2-5", "name": "Śmietana 18%", "amount": "1", "unit": "szt." }
+        {
+          "id": "imp-2-1",
+          "name": "Jaja",
+          "amount": "10",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-2-2",
+          "name": "Chrzan Polonaise 60%",
+          "amount": "3",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-2-3",
+          "name": "Ocet",
+          "amount": "4",
+          "unit": "łyżki"
+        },
+        {
+          "id": "imp-2-4",
+          "name": "Cukier",
+          "amount": "4",
+          "unit": "łyżki"
+        },
+        {
+          "id": "imp-2-5",
+          "name": "Śmietana 18%",
+          "amount": "1",
+          "unit": "szt."
+        }
       ],
       "steps": [
-        { "id": "imp-2-s1", "stepNumber": 1, "instruction": "Jaja ugotować na twardo.", "timerMinutes": 10 },
-        { "id": "imp-2-s2", "stepNumber": 2, "instruction": "Żółtka zetrzeć z cukrem." },
-        { "id": "imp-2-s3", "stepNumber": 3, "instruction": "Dodać ocet." },
-        { "id": "imp-2-s4", "stepNumber": 4, "instruction": "Dodać chrzan i dokładnie wymieszać." },
+        {
+          "id": "imp-2-s1",
+          "stepNumber": 1,
+          "instruction": "Jaja ugotować na twardo.",
+          "timerMinutes": 10
+        },
+        {
+          "id": "imp-2-s2",
+          "stepNumber": 2,
+          "instruction": "Żółtka zetrzeć z cukrem."
+        },
+        {
+          "id": "imp-2-s3",
+          "stepNumber": 3,
+          "instruction": "Dodać ocet."
+        },
+        {
+          "id": "imp-2-s4",
+          "stepNumber": 4,
+          "instruction": "Dodać chrzan i dokładnie wymieszać."
+        },
         {
           "id": "imp-2-s5",
           "stepNumber": 5,
@@ -114,12 +172,34 @@
       "cookTimeMinutes": 5,
       "servings": 4,
       "difficulty": "Łatwy",
-      "groups": ["Ogólne"],
+      "groups": [
+        "Ogólne"
+      ],
       "ingredients": [
-        { "id": "imp-3-1", "name": "Mąka", "amount": "250", "unit": "g" },
-        { "id": "imp-3-2", "name": "Woda (większe pół szklanki)", "amount": "125", "unit": "ml" },
-        { "id": "imp-3-3", "name": "Masło", "amount": "40", "unit": "g" },
-        { "id": "imp-3-4", "name": "Sól", "amount": "0.5", "unit": "łyżeczki" }
+        {
+          "id": "imp-3-1",
+          "name": "Mąka",
+          "amount": "250",
+          "unit": "g"
+        },
+        {
+          "id": "imp-3-2",
+          "name": "Woda (większe pół szklanki)",
+          "amount": "125",
+          "unit": "ml"
+        },
+        {
+          "id": "imp-3-3",
+          "name": "Masło",
+          "amount": "40",
+          "unit": "g"
+        },
+        {
+          "id": "imp-3-4",
+          "name": "Sól",
+          "amount": "0.5",
+          "unit": "łyżeczki"
+        }
       ],
       "steps": [
         {
@@ -140,17 +220,64 @@
       "cookTimeMinutes": 75,
       "servings": 6,
       "difficulty": "Średni",
-      "groups": ["Ogólne"],
+      "groups": [
+        "Ogólne"
+      ],
       "ingredients": [
-        { "id": "imp-4-1", "name": "Fasola Piękny Jaś", "amount": "1", "unit": "kg" },
-        { "id": "imp-4-2", "name": "Kostka drobiowa", "amount": "2", "unit": "szt." },
-        { "id": "imp-4-3", "name": "Pietruszka", "amount": "1", "unit": "szt." },
-        { "id": "imp-4-4", "name": "Marchewka", "amount": "3", "unit": "szt." },
-        { "id": "imp-4-5", "name": "Seler", "amount": "1", "unit": "szt." },
-        { "id": "imp-4-6", "name": "Cebula", "amount": "1", "unit": "szt." },
-        { "id": "imp-4-7", "name": "Przecier pomidorowy", "amount": "1", "unit": "szt." },
-        { "id": "imp-4-8", "name": "Boczek", "amount": "250", "unit": "g" },
-        { "id": "imp-4-9", "name": "Kiełbasa", "amount": "500", "unit": "g" }
+        {
+          "id": "imp-4-1",
+          "name": "Fasola Piękny Jaś",
+          "amount": "1",
+          "unit": "kg"
+        },
+        {
+          "id": "imp-4-2",
+          "name": "Kostka drobiowa",
+          "amount": "2",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-4-3",
+          "name": "Pietruszka",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-4-4",
+          "name": "Marchewka",
+          "amount": "3",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-4-5",
+          "name": "Seler",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-4-6",
+          "name": "Cebula",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-4-7",
+          "name": "Przecier pomidorowy",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-4-8",
+          "name": "Boczek",
+          "amount": "250",
+          "unit": "g"
+        },
+        {
+          "id": "imp-4-9",
+          "name": "Kiełbasa",
+          "amount": "500",
+          "unit": "g"
+        }
       ],
       "steps": [
         {
@@ -181,22 +308,94 @@
       "cookTimeMinutes": 120,
       "servings": 6,
       "difficulty": "Zaawansowany",
-      "groups": ["Ogólne"],
+      "groups": [
+        "Ogólne"
+      ],
       "ingredients": [
-        { "id": "imp-5-1", "name": "Flaki wołowe", "amount": "1", "unit": "kg" },
-        { "id": "imp-5-2", "name": "Porcja rosołowa wołowa", "amount": "0.5", "unit": "szt." },
-        { "id": "imp-5-3", "name": "Porcja rosołowa indyk", "amount": "0.25", "unit": "szt." },
-        { "id": "imp-5-4", "name": "Porcja rosołowa kurczak/kaczka", "amount": "0.25", "unit": "szt." },
-        { "id": "imp-5-5", "name": "Pietruszka", "amount": "1", "unit": "szt." },
-        { "id": "imp-5-6", "name": "Seler", "amount": "1", "unit": "szt." },
-        { "id": "imp-5-7", "name": "Marchewka", "amount": "3", "unit": "szt." },
-        { "id": "imp-5-8", "name": "Cebula", "amount": "1", "unit": "szt." },
-        { "id": "imp-5-9", "name": "Ziele angielskie", "amount": "", "unit": "do smaku" },
-        { "id": "imp-5-10", "name": "Liść laurowy", "amount": "", "unit": "do smaku" },
-        { "id": "imp-5-11", "name": "Majeranek", "amount": "", "unit": "do smaku" },
-        { "id": "imp-5-12", "name": "Mąka pszenna (na zasmażkę)", "amount": "1", "unit": "łyżki" },
-        { "id": "imp-5-13", "name": "Kasza manna / grysik (na zasmażkę)", "amount": "1", "unit": "łyżki" },
-        { "id": "imp-5-14", "name": "Przyprawy (pieprz, papryka czerwona ostra, Maggi)", "amount": "", "unit": "do smaku" }
+        {
+          "id": "imp-5-1",
+          "name": "Flaki wołowe",
+          "amount": "1",
+          "unit": "kg"
+        },
+        {
+          "id": "imp-5-2",
+          "name": "Porcja rosołowa wołowa",
+          "amount": "0.5",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-5-3",
+          "name": "Porcja rosołowa indyk",
+          "amount": "0.25",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-5-4",
+          "name": "Porcja rosołowa kurczak/kaczka",
+          "amount": "0.25",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-5-5",
+          "name": "Pietruszka",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-5-6",
+          "name": "Seler",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-5-7",
+          "name": "Marchewka",
+          "amount": "3",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-5-8",
+          "name": "Cebula",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-5-9",
+          "name": "Ziele angielskie",
+          "amount": "",
+          "unit": "do smaku"
+        },
+        {
+          "id": "imp-5-10",
+          "name": "Liść laurowy",
+          "amount": "",
+          "unit": "do smaku"
+        },
+        {
+          "id": "imp-5-11",
+          "name": "Majeranek",
+          "amount": "",
+          "unit": "do smaku"
+        },
+        {
+          "id": "imp-5-12",
+          "name": "Mąka pszenna (na zasmażkę)",
+          "amount": "1",
+          "unit": "łyżki"
+        },
+        {
+          "id": "imp-5-13",
+          "name": "Kasza manna / grysik (na zasmażkę)",
+          "amount": "1",
+          "unit": "łyżki"
+        },
+        {
+          "id": "imp-5-14",
+          "name": "Przyprawy (pieprz, papryka czerwona ostra, Maggi)",
+          "amount": "",
+          "unit": "do smaku"
+        }
       ],
       "steps": [
         {
@@ -232,17 +431,64 @@
       "cookTimeMinutes": 45,
       "servings": 4,
       "difficulty": "Łatwy",
-      "groups": ["Ogólne"],
+      "groups": [
+        "Ogólne"
+      ],
       "ingredients": [
-        { "id": "imp-6-1", "name": "Mięso", "amount": "", "unit": "" },
-        { "id": "imp-6-2", "name": "Pieczarki", "amount": "", "unit": "" },
-        { "id": "imp-6-3", "name": "Cukinia", "amount": "", "unit": "" },
-        { "id": "imp-6-4", "name": "Kukurydza", "amount": "", "unit": "" },
-        { "id": "imp-6-5", "name": "Cebula", "amount": "", "unit": "" },
-        { "id": "imp-6-6", "name": "Ogórek kiszony", "amount": "", "unit": "" },
-        { "id": "imp-6-7", "name": "Papryka", "amount": "", "unit": "" },
-        { "id": "imp-6-8", "name": "Przyprawa chińska 5 smaków", "amount": "", "unit": "do smaku" },
-        { "id": "imp-6-9", "name": "Piwo", "amount": "", "unit": "" }
+        {
+          "id": "imp-6-1",
+          "name": "Mięso",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-6-2",
+          "name": "Pieczarki",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-6-3",
+          "name": "Cukinia",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-6-4",
+          "name": "Kukurydza",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-6-5",
+          "name": "Cebula",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-6-6",
+          "name": "Ogórek kiszony",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-6-7",
+          "name": "Papryka",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-6-8",
+          "name": "Przyprawa chińska 5 smaków",
+          "amount": "",
+          "unit": "do smaku"
+        },
+        {
+          "id": "imp-6-9",
+          "name": "Piwo",
+          "amount": "",
+          "unit": ""
+        }
       ],
       "steps": [
         {
@@ -263,19 +509,62 @@
       "cookTimeMinutes": 60,
       "servings": 4,
       "difficulty": "Łatwy",
-      "groups": ["Ogólne"],
+      "groups": [
+        "Ogólne"
+      ],
       "ingredients": [
-        { "id": "imp-7-1", "name": "Mięso wieprzowe", "amount": "0.5", "unit": "kg" },
-        { "id": "imp-7-2", "name": "Duża cebula", "amount": "1", "unit": "szt." },
-        { "id": "imp-7-3", "name": "Czosnek", "amount": "1", "unit": "szt." },
-        { "id": "imp-7-4", "name": "Przyprawy: sól, pieprz", "amount": "", "unit": "do smaku" },
-        { "id": "imp-7-5", "name": "Mąka i woda (do zagęszczenia)", "amount": "", "unit": "" }
+        {
+          "id": "imp-7-1",
+          "name": "Mięso wieprzowe",
+          "amount": "0.5",
+          "unit": "kg"
+        },
+        {
+          "id": "imp-7-2",
+          "name": "Duża cebula",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-7-3",
+          "name": "Czosnek",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-7-4",
+          "name": "Przyprawy: sól, pieprz",
+          "amount": "",
+          "unit": "do smaku"
+        },
+        {
+          "id": "imp-7-5",
+          "name": "Mąka i woda (do zagęszczenia)",
+          "amount": "",
+          "unit": ""
+        }
       ],
       "steps": [
-        { "id": "imp-7-s1", "stepNumber": 1, "instruction": "Pokrojone mięso dokładnie zrumienić na patelni lub w garnku." },
-        { "id": "imp-7-s2", "stepNumber": 2, "instruction": "Zalać wodą, przyprawić solą i pieprzem, dusić aż do miękkości." },
-        { "id": "imp-7-s3", "stepNumber": 3, "instruction": "Jak mięso będzie miękkie, dodać cebulę i czosnek. Dusić dalej, aż cebula będzie miękka." },
-        { "id": "imp-7-s4", "stepNumber": 4, "instruction": "Na koniec zagęścić sos mąką wymieszaną z wodą." }
+        {
+          "id": "imp-7-s1",
+          "stepNumber": 1,
+          "instruction": "Pokrojone mięso dokładnie zrumienić na patelni lub w garnku."
+        },
+        {
+          "id": "imp-7-s2",
+          "stepNumber": 2,
+          "instruction": "Zalać wodą, przyprawić solą i pieprzem, dusić aż do miękkości."
+        },
+        {
+          "id": "imp-7-s3",
+          "stepNumber": 3,
+          "instruction": "Jak mięso będzie miękkie, dodać cebulę i czosnek. Dusić dalej, aż cebula będzie miękka."
+        },
+        {
+          "id": "imp-7-s4",
+          "stepNumber": 4,
+          "instruction": "Na koniec zagęścić sos mąką wymieszaną z wodą."
+        }
       ],
       "createdAt": "2026-12-12T20:45:00.000Z",
       "updatedAt": "2026-12-12T20:45:00.000Z"
@@ -289,28 +578,150 @@
       "cookTimeMinutes": 20,
       "servings": 4,
       "difficulty": "Średni",
-      "groups": ["Ogólne"],
+      "groups": [
+        "Ogólne"
+      ],
       "ingredients": [
-        { "id": "imp-8-1", "name": "Sos sojowy", "amount": "", "unit": "", "section": "Marynata" },
-        { "id": "imp-8-2", "name": "Jajo", "amount": "1", "unit": "szt.", "section": "Marynata" },
-        { "id": "imp-8-3", "name": "Imbir", "amount": "", "unit": "do smaku", "section": "Marynata" },
-        { "id": "imp-8-4", "name": "Ketchup", "amount": "", "unit": "", "section": "Marynata" },
-        { "id": "imp-8-5", "name": "Czosnek cały", "amount": "1", "unit": "szt.", "section": "Marynata" },
-        { "id": "imp-8-6", "name": "Gorczyca / musztarda", "amount": "", "unit": "", "section": "Marynata" },
-        { "id": "imp-8-7", "name": "Czosnek w proszku", "amount": "", "unit": "do smaku", "section": "Marynata" },
-        { "id": "imp-8-8", "name": "Sól", "amount": "", "unit": "do smaku", "section": "Marynata" },
-        { "id": "imp-8-9", "name": "Pieprz czarny i biały", "amount": "", "unit": "do smaku", "section": "Marynata" },
-        { "id": "imp-8-10", "name": "Papryka czerwona, wędzona i chili", "amount": "", "unit": "do smaku", "section": "Marynata" },
-        { "id": "imp-8-11", "name": "Bazylia, oregano, tymianek", "amount": "", "unit": "do smaku", "section": "Marynata" },
-        { "id": "imp-8-12", "name": "Mleko", "amount": "", "unit": "", "section": "Marynata" },
-        { "id": "imp-8-13", "name": "Cukier brązowy", "amount": "", "unit": "", "section": "Marynata" },
-        { "id": "imp-8-14", "name": "Sos sriracha chili", "amount": "", "unit": "", "section": "Marynata" },
-        { "id": "imp-8-15", "name": "Kolendra, kurkuma, curry, sól selerowa", "amount": "", "unit": "do smaku", "section": "Marynata" },
-        { "id": "imp-8-16", "name": "Mąka pszenna", "amount": "", "unit": "", "section": "Panierka" },
-        { "id": "imp-8-17", "name": "Mąka kukurydziana", "amount": "", "unit": "", "section": "Panierka" },
-        { "id": "imp-8-18", "name": "Papryka czerwona, czosnek w proszku, sól", "amount": "", "unit": "do smaku", "section": "Panierka" },
-        { "id": "imp-8-19", "name": "Proszek do pieczenia", "amount": "", "unit": "", "section": "Panierka" },
-        { "id": "imp-8-20", "name": "Olej (do smażenia)", "amount": "", "unit": "", "section": "Smażenie" }
+        {
+          "id": "imp-8-1",
+          "name": "Sos sojowy",
+          "amount": "",
+          "unit": "",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-2",
+          "name": "Jajo",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-3",
+          "name": "Imbir",
+          "amount": "",
+          "unit": "do smaku",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-4",
+          "name": "Ketchup",
+          "amount": "",
+          "unit": "",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-5",
+          "name": "Czosnek cały",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-6",
+          "name": "Gorczyca / musztarda",
+          "amount": "",
+          "unit": "",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-7",
+          "name": "Czosnek w proszku",
+          "amount": "",
+          "unit": "do smaku",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-8",
+          "name": "Sól",
+          "amount": "",
+          "unit": "do smaku",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-9",
+          "name": "Pieprz czarny i biały",
+          "amount": "",
+          "unit": "do smaku",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-10",
+          "name": "Papryka czerwona, wędzona i chili",
+          "amount": "",
+          "unit": "do smaku",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-11",
+          "name": "Bazylia, oregano, tymianek",
+          "amount": "",
+          "unit": "do smaku",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-12",
+          "name": "Mleko",
+          "amount": "",
+          "unit": "",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-13",
+          "name": "Cukier brązowy",
+          "amount": "",
+          "unit": "",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-14",
+          "name": "Sos sriracha chili",
+          "amount": "",
+          "unit": "",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-15",
+          "name": "Kolendra, kurkuma, curry, sól selerowa",
+          "amount": "",
+          "unit": "do smaku",
+          "section": "Marynata"
+        },
+        {
+          "id": "imp-8-16",
+          "name": "Mąka pszenna",
+          "amount": "",
+          "unit": "",
+          "section": "Panierka"
+        },
+        {
+          "id": "imp-8-17",
+          "name": "Mąka kukurydziana",
+          "amount": "",
+          "unit": "",
+          "section": "Panierka"
+        },
+        {
+          "id": "imp-8-18",
+          "name": "Papryka czerwona, czosnek w proszku, sól",
+          "amount": "",
+          "unit": "do smaku",
+          "section": "Panierka"
+        },
+        {
+          "id": "imp-8-19",
+          "name": "Proszek do pieczenia",
+          "amount": "",
+          "unit": "",
+          "section": "Panierka"
+        },
+        {
+          "id": "imp-8-20",
+          "name": "Olej (do smażenia)",
+          "amount": "",
+          "unit": "",
+          "section": "Smażenie"
+        }
       ],
       "steps": [
         {
@@ -341,14 +752,46 @@
       "cookTimeMinutes": 15,
       "servings": 6,
       "difficulty": "Średni",
-      "groups": ["Ogólne"],
+      "groups": [
+        "Ogólne"
+      ],
       "ingredients": [
-        { "id": "imp-9-1", "name": "Mąka", "amount": "500", "unit": "g" },
-        { "id": "imp-9-2", "name": "Mleko", "amount": "250", "unit": "ml" },
-        { "id": "imp-9-3", "name": "Drożdże", "amount": "35", "unit": "g" },
-        { "id": "imp-9-4", "name": "Sól", "amount": "12", "unit": "g" },
-        { "id": "imp-9-5", "name": "Ziemniaki (ugotowane)", "amount": "3", "unit": "szt." },
-        { "id": "imp-9-6", "name": "Czosnek, śmietana, majonez, sól, pieprz (do podania)", "amount": "", "unit": "do smaku" }
+        {
+          "id": "imp-9-1",
+          "name": "Mąka",
+          "amount": "500",
+          "unit": "g"
+        },
+        {
+          "id": "imp-9-2",
+          "name": "Mleko",
+          "amount": "250",
+          "unit": "ml"
+        },
+        {
+          "id": "imp-9-3",
+          "name": "Drożdże",
+          "amount": "35",
+          "unit": "g"
+        },
+        {
+          "id": "imp-9-4",
+          "name": "Sól",
+          "amount": "12",
+          "unit": "g"
+        },
+        {
+          "id": "imp-9-5",
+          "name": "Ziemniaki (ugotowane)",
+          "amount": "3",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-9-6",
+          "name": "Czosnek, śmietana, majonez, sól, pieprz (do podania)",
+          "amount": "",
+          "unit": "do smaku"
+        }
       ],
       "steps": [
         {
@@ -374,19 +817,87 @@
       "cookTimeMinutes": 45,
       "servings": 16,
       "difficulty": "Średni",
-      "groups": ["Święta"],
+      "groups": [
+        "Święta"
+      ],
       "ingredients": [
-        { "id": "imp-10-1", "name": "Mąka", "amount": "500", "unit": "g", "section": "Spody" },
-        { "id": "imp-10-2", "name": "Cukier puder", "amount": "150", "unit": "g", "section": "Spody" },
-        { "id": "imp-10-3", "name": "Jajko", "amount": "1", "unit": "szt.", "section": "Spody" },
-        { "id": "imp-10-4", "name": "Żółtka gotowane", "amount": "2", "unit": "szt.", "section": "Spody" },
-        { "id": "imp-10-5", "name": "Proszek do pieczenia", "amount": "0.5", "unit": "łyżeczki", "section": "Spody" },
-        { "id": "imp-10-6", "name": "Masło", "amount": "150", "unit": "g", "section": "Spody" },
-        { "id": "imp-10-7", "name": "Śmietana", "amount": "2", "unit": "łyżki", "section": "Spody" },
-        { "id": "imp-10-8", "name": "Orzechy pokrojone", "amount": "300", "unit": "g", "section": "Masa orzechowa" },
-        { "id": "imp-10-9", "name": "Cukier puder", "amount": "150", "unit": "g", "section": "Masa orzechowa" },
-        { "id": "imp-10-10", "name": "Masło", "amount": "120", "unit": "g", "section": "Masa orzechowa" },
-        { "id": "imp-10-11", "name": "Miód", "amount": "3", "unit": "łyżki", "section": "Masa orzechowa" }
+        {
+          "id": "imp-10-1",
+          "name": "Mąka",
+          "amount": "500",
+          "unit": "g",
+          "section": "Spody"
+        },
+        {
+          "id": "imp-10-2",
+          "name": "Cukier puder",
+          "amount": "150",
+          "unit": "g",
+          "section": "Spody"
+        },
+        {
+          "id": "imp-10-3",
+          "name": "Jajko",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "Spody"
+        },
+        {
+          "id": "imp-10-4",
+          "name": "Żółtka gotowane",
+          "amount": "2",
+          "unit": "szt.",
+          "section": "Spody"
+        },
+        {
+          "id": "imp-10-5",
+          "name": "Proszek do pieczenia",
+          "amount": "0.5",
+          "unit": "łyżeczki",
+          "section": "Spody"
+        },
+        {
+          "id": "imp-10-6",
+          "name": "Masło",
+          "amount": "150",
+          "unit": "g",
+          "section": "Spody"
+        },
+        {
+          "id": "imp-10-7",
+          "name": "Śmietana",
+          "amount": "2",
+          "unit": "łyżki",
+          "section": "Spody"
+        },
+        {
+          "id": "imp-10-8",
+          "name": "Orzechy pokrojone",
+          "amount": "300",
+          "unit": "g",
+          "section": "Masa orzechowa"
+        },
+        {
+          "id": "imp-10-9",
+          "name": "Cukier puder",
+          "amount": "150",
+          "unit": "g",
+          "section": "Masa orzechowa"
+        },
+        {
+          "id": "imp-10-10",
+          "name": "Masło",
+          "amount": "120",
+          "unit": "g",
+          "section": "Masa orzechowa"
+        },
+        {
+          "id": "imp-10-11",
+          "name": "Miód",
+          "amount": "3",
+          "unit": "łyżki",
+          "section": "Masa orzechowa"
+        }
       ],
       "steps": [
         {
@@ -423,21 +934,91 @@
       "cookTimeMinutes": 10,
       "servings": 8,
       "difficulty": "Łatwy",
-      "groups": ["Święta"],
+      "groups": [
+        "Święta"
+      ],
       "ingredients": [
-        { "id": "imp-11-1", "name": "Brokuł", "amount": "2", "unit": "szt." },
-        { "id": "imp-11-2", "name": "Ser feta", "amount": "2", "unit": "szt." },
-        { "id": "imp-11-3", "name": "Cebula czerwona", "amount": "2", "unit": "szt." },
-        { "id": "imp-11-4", "name": "Jajka (pokrojone w ósemki)", "amount": "5", "unit": "szt." },
-        { "id": "imp-11-5", "name": "Fasola czerwona z puszki", "amount": "2", "unit": "puszka" },
-        { "id": "imp-11-6", "name": "Ogórek zielony", "amount": "2", "unit": "szt." },
-        { "id": "imp-11-7", "name": "Pomidory", "amount": "4", "unit": "szt." },
-        { "id": "imp-11-8", "name": "Pierś z kurczaka lub szynka (opcjonalnie)", "amount": "1", "unit": "szt." },
-        { "id": "imp-11-9", "name": "Kukurydza konserwowa", "amount": "1", "unit": "puszka" },
-        { "id": "imp-11-10", "name": "Płatki migdałowe", "amount": "1", "unit": "opakowanie" },
-        { "id": "imp-11-11", "name": "Majonez", "amount": "1", "unit": "szt.", "section": "Sos na górę" },
-        { "id": "imp-11-12", "name": "Czosnek", "amount": "1", "unit": "szt.", "section": "Sos na górę" },
-        { "id": "imp-11-13", "name": "Sól i pieprz", "amount": "", "unit": "do smaku", "section": "Sos na górę" }
+        {
+          "id": "imp-11-1",
+          "name": "Brokuł",
+          "amount": "2",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-11-2",
+          "name": "Ser feta",
+          "amount": "2",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-11-3",
+          "name": "Cebula czerwona",
+          "amount": "2",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-11-4",
+          "name": "Jajka (pokrojone w ósemki)",
+          "amount": "5",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-11-5",
+          "name": "Fasola czerwona z puszki",
+          "amount": "2",
+          "unit": "puszka"
+        },
+        {
+          "id": "imp-11-6",
+          "name": "Ogórek zielony",
+          "amount": "2",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-11-7",
+          "name": "Pomidory",
+          "amount": "4",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-11-8",
+          "name": "Pierś z kurczaka lub szynka (opcjonalnie)",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-11-9",
+          "name": "Kukurydza konserwowa",
+          "amount": "1",
+          "unit": "puszka"
+        },
+        {
+          "id": "imp-11-10",
+          "name": "Płatki migdałowe",
+          "amount": "1",
+          "unit": "opakowanie"
+        },
+        {
+          "id": "imp-11-11",
+          "name": "Majonez",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "Sos na górę"
+        },
+        {
+          "id": "imp-11-12",
+          "name": "Czosnek",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "Sos na górę"
+        },
+        {
+          "id": "imp-11-13",
+          "name": "Sól i pieprz",
+          "amount": "",
+          "unit": "do smaku",
+          "section": "Sos na górę"
+        }
       ],
       "steps": [
         {
@@ -463,18 +1044,70 @@
       "cookTimeMinutes": 60,
       "servings": 6,
       "difficulty": "Łatwy",
-      "groups": ["Ogólne"],
+      "groups": [
+        "Ogólne"
+      ],
       "ingredients": [
-        { "id": "imp-12-1", "name": "Fasola Jaś Duży", "amount": "0.5", "unit": "kg" },
-        { "id": "imp-12-2", "name": "Kostka drobiowa", "amount": "2", "unit": "szt." },
-        { "id": "imp-12-3", "name": "Seler", "amount": "1", "unit": "szt." },
-        { "id": "imp-12-4", "name": "Pietruszka", "amount": "1", "unit": "szt." },
-        { "id": "imp-12-5", "name": "Marchew", "amount": "1", "unit": "szt." },
-        { "id": "imp-12-6", "name": "Cebula", "amount": "1", "unit": "szt." },
-        { "id": "imp-12-7", "name": "Jaja (na kluski lane)", "amount": "2", "unit": "szt." },
-        { "id": "imp-12-8", "name": "Mąka (na kluski i zasmażkę)", "amount": "", "unit": "" },
-        { "id": "imp-12-9", "name": "Śmietana słodka", "amount": "1", "unit": "szt." },
-        { "id": "imp-12-10", "name": "Masło (do zasmażki)", "amount": "", "unit": "" }
+        {
+          "id": "imp-12-1",
+          "name": "Fasola Jaś Duży",
+          "amount": "0.5",
+          "unit": "kg"
+        },
+        {
+          "id": "imp-12-2",
+          "name": "Kostka drobiowa",
+          "amount": "2",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-12-3",
+          "name": "Seler",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-12-4",
+          "name": "Pietruszka",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-12-5",
+          "name": "Marchew",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-12-6",
+          "name": "Cebula",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-12-7",
+          "name": "Jaja (na kluski lane)",
+          "amount": "2",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-12-8",
+          "name": "Mąka (na kluski i zasmażkę)",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-12-9",
+          "name": "Śmietana słodka",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-12-10",
+          "name": "Masło (do zasmażki)",
+          "amount": "",
+          "unit": ""
+        }
       ],
       "steps": [
         {
@@ -500,14 +1133,46 @@
       "cookTimeMinutes": 45,
       "servings": 6,
       "difficulty": "Łatwy",
-      "groups": ["Wigilia"],
+      "groups": [
+        "Wigilia"
+      ],
       "ingredients": [
-        { "id": "imp-13-1", "name": "Grzyby leśne (wywar)", "amount": "1", "unit": "szt." },
-        { "id": "imp-13-2", "name": "Pieczarki", "amount": "1", "unit": "szt." },
-        { "id": "imp-13-3", "name": "Śmietana", "amount": "1", "unit": "szt." },
-        { "id": "imp-13-4", "name": "Kostki / wywar z warzyw", "amount": "2", "unit": "szt." },
-        { "id": "imp-13-5", "name": "Mąka + woda", "amount": "", "unit": "" },
-        { "id": "imp-13-6", "name": "Pieprz, sól, Maggi", "amount": "", "unit": "do smaku" }
+        {
+          "id": "imp-13-1",
+          "name": "Grzyby leśne (wywar)",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-13-2",
+          "name": "Pieczarki",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-13-3",
+          "name": "Śmietana",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-13-4",
+          "name": "Kostki / wywar z warzyw",
+          "amount": "2",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-13-5",
+          "name": "Mąka + woda",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-13-6",
+          "name": "Pieprz, sól, Maggi",
+          "amount": "",
+          "unit": "do smaku"
+        }
       ],
       "steps": [
         {
@@ -528,27 +1193,143 @@
       "cookTimeMinutes": 60,
       "servings": 8,
       "difficulty": "Średni",
-      "groups": ["Wigilia"],
+      "groups": [
+        "Wigilia"
+      ],
       "ingredients": [
-        { "id": "imp-14-1", "name": "Cebula", "amount": "1", "unit": "szt.", "section": "1. Barszcz" },
-        { "id": "imp-14-2", "name": "Pietruszka", "amount": "1", "unit": "szt.", "section": "1. Barszcz" },
-        { "id": "imp-14-3", "name": "Seler", "amount": "1", "unit": "szt.", "section": "1. Barszcz" },
-        { "id": "imp-14-4", "name": "Marchew", "amount": "1", "unit": "szt.", "section": "1. Barszcz" },
-        { "id": "imp-14-5", "name": "Grzybek", "amount": "1", "unit": "szt.", "section": "1. Barszcz" },
-        { "id": "imp-14-6", "name": "Jabłko", "amount": "1", "unit": "szt.", "section": "1. Barszcz" },
-        { "id": "imp-14-7", "name": "Kostka rosołowa", "amount": "1", "unit": "szt.", "section": "1. Barszcz" },
-        { "id": "imp-14-8", "name": "Barszcz karton", "amount": "1", "unit": "szt.", "section": "1. Barszcz" },
-        { "id": "imp-14-9", "name": "Sok jabłkowy", "amount": "1", "unit": "l", "section": "1. Barszcz" },
-        { "id": "imp-14-10", "name": "Koncentrat barszczu", "amount": "1", "unit": "szt.", "section": "1. Barszcz" },
-        { "id": "imp-14-11", "name": "Czosnek", "amount": "1", "unit": "szt.", "section": "1. Barszcz" },
-        { "id": "imp-14-12", "name": "Pieprz i Maggi", "amount": "", "unit": "do smaku", "section": "1. Barszcz" },
-        { "id": "imp-14-13", "name": "Mąka poznańska", "amount": "", "unit": "", "section": "2. Uszka" },
-        { "id": "imp-14-14", "name": "Jajko", "amount": "1", "unit": "szt.", "section": "2. Uszka" },
-        { "id": "imp-14-15", "name": "Margaryna", "amount": "", "unit": "", "section": "2. Uszka" },
-        { "id": "imp-14-16", "name": "Grzyby leśne", "amount": "", "unit": "", "section": "2. Uszka" },
-        { "id": "imp-14-17", "name": "Pieczarki", "amount": "", "unit": "", "section": "2. Uszka" },
-        { "id": "imp-14-18", "name": "Cebula", "amount": "1", "unit": "szt.", "section": "2. Uszka" },
-        { "id": "imp-14-19", "name": "Masło klarowane", "amount": "", "unit": "", "section": "2. Uszka" }
+        {
+          "id": "imp-14-1",
+          "name": "Cebula",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "1. Barszcz"
+        },
+        {
+          "id": "imp-14-2",
+          "name": "Pietruszka",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "1. Barszcz"
+        },
+        {
+          "id": "imp-14-3",
+          "name": "Seler",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "1. Barszcz"
+        },
+        {
+          "id": "imp-14-4",
+          "name": "Marchew",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "1. Barszcz"
+        },
+        {
+          "id": "imp-14-5",
+          "name": "Grzybek",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "1. Barszcz"
+        },
+        {
+          "id": "imp-14-6",
+          "name": "Jabłko",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "1. Barszcz"
+        },
+        {
+          "id": "imp-14-7",
+          "name": "Kostka rosołowa",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "1. Barszcz"
+        },
+        {
+          "id": "imp-14-8",
+          "name": "Barszcz karton",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "1. Barszcz"
+        },
+        {
+          "id": "imp-14-9",
+          "name": "Sok jabłkowy",
+          "amount": "1",
+          "unit": "l",
+          "section": "1. Barszcz"
+        },
+        {
+          "id": "imp-14-10",
+          "name": "Koncentrat barszczu",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "1. Barszcz"
+        },
+        {
+          "id": "imp-14-11",
+          "name": "Czosnek",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "1. Barszcz"
+        },
+        {
+          "id": "imp-14-12",
+          "name": "Pieprz i Maggi",
+          "amount": "",
+          "unit": "do smaku",
+          "section": "1. Barszcz"
+        },
+        {
+          "id": "imp-14-13",
+          "name": "Mąka poznańska",
+          "amount": "",
+          "unit": "",
+          "section": "2. Uszka"
+        },
+        {
+          "id": "imp-14-14",
+          "name": "Jajko",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "2. Uszka"
+        },
+        {
+          "id": "imp-14-15",
+          "name": "Margaryna",
+          "amount": "",
+          "unit": "",
+          "section": "2. Uszka"
+        },
+        {
+          "id": "imp-14-16",
+          "name": "Grzyby leśne",
+          "amount": "",
+          "unit": "",
+          "section": "2. Uszka"
+        },
+        {
+          "id": "imp-14-17",
+          "name": "Pieczarki",
+          "amount": "",
+          "unit": "",
+          "section": "2. Uszka"
+        },
+        {
+          "id": "imp-14-18",
+          "name": "Cebula",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "2. Uszka"
+        },
+        {
+          "id": "imp-14-19",
+          "name": "Masło klarowane",
+          "amount": "",
+          "unit": "",
+          "section": "2. Uszka"
+        }
       ],
       "steps": [
         {
@@ -574,20 +1355,68 @@
       "cookTimeMinutes": 60,
       "servings": 6,
       "difficulty": "Łatwy",
-      "groups": ["Wigilia"],
+      "groups": [
+        "Wigilia"
+      ],
       "ingredients": [
-        { "id": "imp-15-1", "name": "Fasola Piękny Jaś (duży)", "amount": "500", "unit": "g" },
-        { "id": "imp-15-2", "name": "Kostka rosołowa", "amount": "1", "unit": "szt." },
-        { "id": "imp-15-3", "name": "Śliwki węgierki (bez pestek)", "amount": "150", "unit": "g" },
-        { "id": "imp-15-4", "name": "Masło klarowane", "amount": "1", "unit": "łyżki" },
-        { "id": "imp-15-5", "name": "Cebula", "amount": "1", "unit": "szt." },
-        { "id": "imp-15-6", "name": "Cukier", "amount": "", "unit": "do smaku" }
+        {
+          "id": "imp-15-1",
+          "name": "Fasola Piękny Jaś (duży)",
+          "amount": "500",
+          "unit": "g"
+        },
+        {
+          "id": "imp-15-2",
+          "name": "Kostka rosołowa",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-15-3",
+          "name": "Śliwki węgierki (bez pestek)",
+          "amount": "150",
+          "unit": "g"
+        },
+        {
+          "id": "imp-15-4",
+          "name": "Masło klarowane",
+          "amount": "1",
+          "unit": "łyżki"
+        },
+        {
+          "id": "imp-15-5",
+          "name": "Cebula",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-15-6",
+          "name": "Cukier",
+          "amount": "",
+          "unit": "do smaku"
+        }
       ],
       "steps": [
-        { "id": "imp-15-s1", "stepNumber": 1, "instruction": "Fasolę gotujemy z kostką rosołową." },
-        { "id": "imp-15-s2", "stepNumber": 2, "instruction": "Osobno gotujemy śliwki z cukrem." },
-        { "id": "imp-15-s3", "stepNumber": 3, "instruction": "Śliwki wlewamy do fasoli tuż przed osiągnięciem miękkości i gotujemy na małym ogniu." },
-        { "id": "imp-15-s4", "stepNumber": 4, "instruction": "Na koniec dodajemy masło klarowane z prażoną cebulą." }
+        {
+          "id": "imp-15-s1",
+          "stepNumber": 1,
+          "instruction": "Fasolę gotujemy z kostką rosołową."
+        },
+        {
+          "id": "imp-15-s2",
+          "stepNumber": 2,
+          "instruction": "Osobno gotujemy śliwki z cukrem."
+        },
+        {
+          "id": "imp-15-s3",
+          "stepNumber": 3,
+          "instruction": "Śliwki wlewamy do fasoli tuż przed osiągnięciem miękkości i gotujemy na małym ogniu."
+        },
+        {
+          "id": "imp-15-s4",
+          "stepNumber": 4,
+          "instruction": "Na koniec dodajemy masło klarowane z prażoną cebulą."
+        }
       ],
       "createdAt": "2026-12-12T20:45:00.000Z",
       "updatedAt": "2026-12-12T20:45:00.000Z"
@@ -601,25 +1430,111 @@
       "cookTimeMinutes": 45,
       "servings": 6,
       "difficulty": "Średni",
-      "groups": ["Wigilia"],
+      "groups": [
+        "Wigilia"
+      ],
       "ingredients": [
-        { "id": "imp-16-1", "name": "Ryba", "amount": "", "unit": "", "section": "1. Ryba" },
-        { "id": "imp-16-2", "name": "Przyprawa do ryb", "amount": "", "unit": "do smaku", "section": "1. Ryba" },
-        { "id": "imp-16-3", "name": "Bułka tarta", "amount": "", "unit": "", "section": "1. Ryba" },
-        { "id": "imp-16-4", "name": "Jajko", "amount": "1", "unit": "szt.", "section": "1. Ryba" },
-        { "id": "imp-16-5", "name": "Olej", "amount": "", "unit": "", "section": "1. Ryba" },
-        { "id": "imp-16-6", "name": "Ziemniaki", "amount": "", "unit": "", "section": "2. Ziemniaki" },
-        { "id": "imp-16-7", "name": "Cebula", "amount": "1", "unit": "szt.", "section": "2. Ziemniaki" },
-        { "id": "imp-16-8", "name": "Masło klarowane", "amount": "", "unit": "", "section": "2. Ziemniaki" },
-        { "id": "imp-16-9", "name": "Kapusta kiszona", "amount": "", "unit": "", "section": "3. Kapusta" },
-        { "id": "imp-16-10", "name": "Grzyby leśne", "amount": "", "unit": "", "section": "3. Kapusta" },
-        { "id": "imp-16-11", "name": "Cebula", "amount": "1", "unit": "szt.", "section": "3. Kapusta" },
-        { "id": "imp-16-12", "name": "Masło klarowane", "amount": "", "unit": "", "section": "3. Kapusta" }
+        {
+          "id": "imp-16-1",
+          "name": "Ryba",
+          "amount": "",
+          "unit": "",
+          "section": "1. Ryba"
+        },
+        {
+          "id": "imp-16-2",
+          "name": "Przyprawa do ryb",
+          "amount": "",
+          "unit": "do smaku",
+          "section": "1. Ryba"
+        },
+        {
+          "id": "imp-16-3",
+          "name": "Bułka tarta",
+          "amount": "",
+          "unit": "",
+          "section": "1. Ryba"
+        },
+        {
+          "id": "imp-16-4",
+          "name": "Jajko",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "1. Ryba"
+        },
+        {
+          "id": "imp-16-5",
+          "name": "Olej",
+          "amount": "",
+          "unit": "",
+          "section": "1. Ryba"
+        },
+        {
+          "id": "imp-16-6",
+          "name": "Ziemniaki",
+          "amount": "",
+          "unit": "",
+          "section": "2. Ziemniaki"
+        },
+        {
+          "id": "imp-16-7",
+          "name": "Cebula",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "2. Ziemniaki"
+        },
+        {
+          "id": "imp-16-8",
+          "name": "Masło klarowane",
+          "amount": "",
+          "unit": "",
+          "section": "2. Ziemniaki"
+        },
+        {
+          "id": "imp-16-9",
+          "name": "Kapusta kiszona",
+          "amount": "",
+          "unit": "",
+          "section": "3. Kapusta"
+        },
+        {
+          "id": "imp-16-10",
+          "name": "Grzyby leśne",
+          "amount": "",
+          "unit": "",
+          "section": "3. Kapusta"
+        },
+        {
+          "id": "imp-16-11",
+          "name": "Cebula",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "3. Kapusta"
+        },
+        {
+          "id": "imp-16-12",
+          "name": "Masło klarowane",
+          "amount": "",
+          "unit": "",
+          "section": "3. Kapusta"
+        }
       ],
       "steps": [
-        { "id": "imp-16-s1", "stepNumber": 1, "instruction": "Rybę doprawić przyprawą do ryb, obtoczyć w jajku i bułce tartej, usmażyć na oleju." },
-        { "id": "imp-16-s2", "stepNumber": 2, "instruction": "Ugotować ziemniaki i podać z cebulką podsmażoną na maśle klarowanym." },
-        { "id": "imp-16-s3", "stepNumber": 3, "instruction": "Kapustę kiszoną ugotować z grzybami leśnymi i okrasić cebulką z masła klarowanego." }
+        {
+          "id": "imp-16-s1",
+          "stepNumber": 1,
+          "instruction": "Rybę doprawić przyprawą do ryb, obtoczyć w jajku i bułce tartej, usmażyć na oleju."
+        },
+        {
+          "id": "imp-16-s2",
+          "stepNumber": 2,
+          "instruction": "Ugotować ziemniaki i podać z cebulką podsmażoną na maśle klarowanym."
+        },
+        {
+          "id": "imp-16-s3",
+          "stepNumber": 3,
+          "instruction": "Kapustę kiszoną ugotować z grzybami leśnymi i okrasić cebulką z masła klarowanego."
+        }
       ],
       "createdAt": "2026-12-12T20:45:00.000Z",
       "updatedAt": "2026-12-12T20:45:00.000Z"
@@ -633,15 +1548,52 @@
       "cookTimeMinutes": 30,
       "servings": 6,
       "difficulty": "Średni",
-      "groups": ["Wigilia"],
+      "groups": [
+        "Wigilia"
+      ],
       "ingredients": [
-        { "id": "imp-17-1", "name": "Mąka poznańska", "amount": "", "unit": "" },
-        { "id": "imp-17-2", "name": "Jaja", "amount": "", "unit": "" },
-        { "id": "imp-17-3", "name": "Margaryna", "amount": "", "unit": "" },
-        { "id": "imp-17-4", "name": "Kapusta", "amount": "", "unit": "" },
-        { "id": "imp-17-5", "name": "Grzyby", "amount": "", "unit": "" },
-        { "id": "imp-17-6", "name": "Cebula", "amount": "", "unit": "" },
-        { "id": "imp-17-7", "name": "Masło klarowane", "amount": "", "unit": "" }
+        {
+          "id": "imp-17-1",
+          "name": "Mąka poznańska",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-17-2",
+          "name": "Jaja",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-17-3",
+          "name": "Margaryna",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-17-4",
+          "name": "Kapusta",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-17-5",
+          "name": "Grzyby",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-17-6",
+          "name": "Cebula",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-17-7",
+          "name": "Masło klarowane",
+          "amount": "",
+          "unit": ""
+        }
       ],
       "steps": [
         {
@@ -662,11 +1614,28 @@
       "cookTimeMinutes": 35,
       "servings": 8,
       "difficulty": "Łatwy",
-      "groups": ["Wigilia"],
+      "groups": [
+        "Wigilia"
+      ],
       "ingredients": [
-        { "id": "imp-18-1", "name": "Owoce susz (mieszanka)", "amount": "1", "unit": "opakowanie" },
-        { "id": "imp-18-2", "name": "Śliwka węgierka", "amount": "1", "unit": "opakowanie" },
-        { "id": "imp-18-3", "name": "Cukier", "amount": "", "unit": "do smaku" }
+        {
+          "id": "imp-18-1",
+          "name": "Owoce susz (mieszanka)",
+          "amount": "1",
+          "unit": "opakowanie"
+        },
+        {
+          "id": "imp-18-2",
+          "name": "Śliwka węgierka",
+          "amount": "1",
+          "unit": "opakowanie"
+        },
+        {
+          "id": "imp-18-3",
+          "name": "Cukier",
+          "amount": "",
+          "unit": "do smaku"
+        }
       ],
       "steps": [
         {
@@ -687,21 +1656,88 @@
       "cookTimeMinutes": 180,
       "servings": 10,
       "difficulty": "Średni",
-      "groups": ["Wigilia"],
+      "groups": [
+        "Wigilia"
+      ],
       "ingredients": [
-        { "id": "imp-19-1", "name": "Golonka", "amount": "2", "unit": "kg" },
-        { "id": "imp-19-2", "name": "Rapyta (nóżki) świńskie", "amount": "1", "unit": "szt." },
-        { "id": "imp-19-3", "name": "Udka z kurczaka", "amount": "3", "unit": "szt." },
-        { "id": "imp-19-4", "name": "Cebula", "amount": "1", "unit": "szt." },
-        { "id": "imp-19-5", "name": "Seler", "amount": "1", "unit": "szt." },
-        { "id": "imp-19-6", "name": "Pietruszka", "amount": "1", "unit": "szt." },
-        { "id": "imp-19-7", "name": "Marchew", "amount": "1", "unit": "szt." },
-        { "id": "imp-19-8", "name": "Czosnek", "amount": "1", "unit": "szt." },
-        { "id": "imp-19-9", "name": "Groszek konserwowy", "amount": "1", "unit": "puszka" },
-        { "id": "imp-19-10", "name": "Jajko (na twardo do dekoracji)", "amount": "1", "unit": "szt." },
-        { "id": "imp-19-11", "name": "Maggi", "amount": "", "unit": "do smaku" },
-        { "id": "imp-19-12", "name": "Żelatyna", "amount": "", "unit": "" },
-        { "id": "imp-19-13", "name": "Pieprz, ziele angielskie, liść laurowy", "amount": "", "unit": "do smaku" }
+        {
+          "id": "imp-19-1",
+          "name": "Golonka",
+          "amount": "2",
+          "unit": "kg"
+        },
+        {
+          "id": "imp-19-2",
+          "name": "Rapyta (nóżki) świńskie",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-19-3",
+          "name": "Udka z kurczaka",
+          "amount": "3",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-19-4",
+          "name": "Cebula",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-19-5",
+          "name": "Seler",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-19-6",
+          "name": "Pietruszka",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-19-7",
+          "name": "Marchew",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-19-8",
+          "name": "Czosnek",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-19-9",
+          "name": "Groszek konserwowy",
+          "amount": "1",
+          "unit": "puszka"
+        },
+        {
+          "id": "imp-19-10",
+          "name": "Jajko (na twardo do dekoracji)",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-19-11",
+          "name": "Maggi",
+          "amount": "",
+          "unit": "do smaku"
+        },
+        {
+          "id": "imp-19-12",
+          "name": "Żelatyna",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-19-13",
+          "name": "Pieprz, ziele angielskie, liść laurowy",
+          "amount": "",
+          "unit": "do smaku"
+        }
       ],
       "steps": [
         {
@@ -727,19 +1763,76 @@
       "cookTimeMinutes": 15,
       "servings": 8,
       "difficulty": "Łatwy",
-      "groups": ["Wigilia"],
+      "groups": [
+        "Wigilia"
+      ],
       "ingredients": [
-        { "id": "imp-20-1", "name": "Pierś z kurczaka", "amount": "1", "unit": "kg" },
-        { "id": "imp-20-2", "name": "Przyprawa gyros", "amount": "1", "unit": "opakowanie" },
-        { "id": "imp-20-3", "name": "Papryka", "amount": "1", "unit": "szt." },
-        { "id": "imp-20-4", "name": "Świeży ogórek", "amount": "1", "unit": "szt." },
-        { "id": "imp-20-5", "name": "Ogórek konserwowy", "amount": "1", "unit": "szt." },
-        { "id": "imp-20-6", "name": "Kukurydza", "amount": "1", "unit": "puszka" },
-        { "id": "imp-20-7", "name": "Majonez", "amount": "1", "unit": "szt." },
-        { "id": "imp-20-8", "name": "Ketchup", "amount": "1", "unit": "szt." },
-        { "id": "imp-20-9", "name": "Czerwona cebula", "amount": "1", "unit": "szt." },
-        { "id": "imp-20-10", "name": "Sałata pekińska", "amount": "0.5", "unit": "szt." },
-        { "id": "imp-20-11", "name": "Pomidor koktajlowy", "amount": "", "unit": "" }
+        {
+          "id": "imp-20-1",
+          "name": "Pierś z kurczaka",
+          "amount": "1",
+          "unit": "kg"
+        },
+        {
+          "id": "imp-20-2",
+          "name": "Przyprawa gyros",
+          "amount": "1",
+          "unit": "opakowanie"
+        },
+        {
+          "id": "imp-20-3",
+          "name": "Papryka",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-20-4",
+          "name": "Świeży ogórek",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-20-5",
+          "name": "Ogórek konserwowy",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-20-6",
+          "name": "Kukurydza",
+          "amount": "1",
+          "unit": "puszka"
+        },
+        {
+          "id": "imp-20-7",
+          "name": "Majonez",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-20-8",
+          "name": "Ketchup",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-20-9",
+          "name": "Czerwona cebula",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-20-10",
+          "name": "Sałata pekińska",
+          "amount": "0.5",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-20-11",
+          "name": "Pomidor koktajlowy",
+          "amount": "",
+          "unit": ""
+        }
       ],
       "steps": [
         {
@@ -765,19 +1858,76 @@
       "cookTimeMinutes": 30,
       "servings": 10,
       "difficulty": "Łatwy",
-      "groups": ["Wigilia"],
+      "groups": [
+        "Wigilia"
+      ],
       "ingredients": [
-        { "id": "imp-21-1", "name": "Seler", "amount": "1", "unit": "szt." },
-        { "id": "imp-21-2", "name": "Pietruszka", "amount": "1", "unit": "szt." },
-        { "id": "imp-21-3", "name": "Marchewka", "amount": "1", "unit": "szt." },
-        { "id": "imp-21-4", "name": "Jajko", "amount": "", "unit": "szt." },
-        { "id": "imp-21-5", "name": "Pieczarki marynowane", "amount": "1", "unit": "szt." },
-        { "id": "imp-21-6", "name": "Ogórek kiszony", "amount": "", "unit": "szt." },
-        { "id": "imp-21-7", "name": "Por", "amount": "1", "unit": "szt." },
-        { "id": "imp-21-8", "name": "Groszek konserwowy", "amount": "2", "unit": "puszka" },
-        { "id": "imp-21-9", "name": "Jabłko", "amount": "1", "unit": "szt." },
-        { "id": "imp-21-10", "name": "Majonez", "amount": "1", "unit": "szt." },
-        { "id": "imp-21-11", "name": "Musztarda", "amount": "1", "unit": "szt." }
+        {
+          "id": "imp-21-1",
+          "name": "Seler",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-21-2",
+          "name": "Pietruszka",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-21-3",
+          "name": "Marchewka",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-21-4",
+          "name": "Jajko",
+          "amount": "",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-21-5",
+          "name": "Pieczarki marynowane",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-21-6",
+          "name": "Ogórek kiszony",
+          "amount": "",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-21-7",
+          "name": "Por",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-21-8",
+          "name": "Groszek konserwowy",
+          "amount": "2",
+          "unit": "puszka"
+        },
+        {
+          "id": "imp-21-9",
+          "name": "Jabłko",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-21-10",
+          "name": "Majonez",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-21-11",
+          "name": "Musztarda",
+          "amount": "1",
+          "unit": "szt."
+        }
       ],
       "steps": [
         {
@@ -803,25 +1953,129 @@
       "cookTimeMinutes": 90,
       "servings": 8,
       "difficulty": "Średni",
-      "groups": ["Wigilia"],
+      "groups": [
+        "Wigilia"
+      ],
       "ingredients": [
-        { "id": "imp-22-1", "name": "Wołowina", "amount": "1.5-2", "unit": "kg", "section": "Strogonow" },
-        { "id": "imp-22-2", "name": "Cebula", "amount": "1", "unit": "szt.", "section": "Strogonow" },
-        { "id": "imp-22-3", "name": "Pieczarki", "amount": "500", "unit": "g", "section": "Strogonow" },
-        { "id": "imp-22-4", "name": "Bulion lub kostki rosołowe", "amount": "3", "unit": "szklanki", "section": "Strogonow" },
-        { "id": "imp-22-5", "name": "Czerwona papryka", "amount": "1", "unit": "szt.", "section": "Strogonow" },
-        { "id": "imp-22-6", "name": "Kiszone ogórki", "amount": "2", "unit": "szt.", "section": "Strogonow" },
-        { "id": "imp-22-7", "name": "Groszek", "amount": "1", "unit": "puszka", "section": "Strogonow" },
-        { "id": "imp-22-8", "name": "Koncentrat pomidorowy", "amount": "1", "unit": "łyżki", "section": "Strogonow" },
-        { "id": "imp-22-9", "name": "Czosnek", "amount": "3", "unit": "ząbki", "section": "Strogonow" },
-        { "id": "imp-22-10", "name": "Liście laurowe", "amount": "2", "unit": "szt.", "section": "Strogonow" },
-        { "id": "imp-22-11", "name": "Ziele angielskie", "amount": "3", "unit": "szt.", "section": "Strogonow" },
-        { "id": "imp-22-12", "name": "Olej do smażenia", "amount": "", "unit": "", "section": "Strogonow" },
-        { "id": "imp-22-13", "name": "Mąka do zagęszczenia", "amount": "3", "unit": "łyżki", "section": "Strogonow" },
-        { "id": "imp-22-14", "name": "Słodka papryka, sól, pieprz", "amount": "", "unit": "do smaku", "section": "Strogonow" },
-        { "id": "imp-22-15", "name": "Ziemniaki", "amount": "", "unit": "", "section": "Kluska" },
-        { "id": "imp-22-16", "name": "Mąka ziemniaczana", "amount": "", "unit": "", "section": "Kluska" },
-        { "id": "imp-22-17", "name": "Jajko", "amount": "1", "unit": "szt.", "section": "Kluska" }
+        {
+          "id": "imp-22-1",
+          "name": "Wołowina",
+          "amount": "1.5-2",
+          "unit": "kg",
+          "section": "Strogonow"
+        },
+        {
+          "id": "imp-22-2",
+          "name": "Cebula",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "Strogonow"
+        },
+        {
+          "id": "imp-22-3",
+          "name": "Pieczarki",
+          "amount": "500",
+          "unit": "g",
+          "section": "Strogonow"
+        },
+        {
+          "id": "imp-22-4",
+          "name": "Bulion lub kostki rosołowe",
+          "amount": "3",
+          "unit": "szklanki",
+          "section": "Strogonow"
+        },
+        {
+          "id": "imp-22-5",
+          "name": "Czerwona papryka",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "Strogonow"
+        },
+        {
+          "id": "imp-22-6",
+          "name": "Kiszone ogórki",
+          "amount": "2",
+          "unit": "szt.",
+          "section": "Strogonow"
+        },
+        {
+          "id": "imp-22-7",
+          "name": "Groszek",
+          "amount": "1",
+          "unit": "puszka",
+          "section": "Strogonow"
+        },
+        {
+          "id": "imp-22-8",
+          "name": "Koncentrat pomidorowy",
+          "amount": "1",
+          "unit": "łyżki",
+          "section": "Strogonow"
+        },
+        {
+          "id": "imp-22-9",
+          "name": "Czosnek",
+          "amount": "3",
+          "unit": "ząbki",
+          "section": "Strogonow"
+        },
+        {
+          "id": "imp-22-10",
+          "name": "Liście laurowe",
+          "amount": "2",
+          "unit": "szt.",
+          "section": "Strogonow"
+        },
+        {
+          "id": "imp-22-11",
+          "name": "Ziele angielskie",
+          "amount": "3",
+          "unit": "szt.",
+          "section": "Strogonow"
+        },
+        {
+          "id": "imp-22-12",
+          "name": "Olej do smażenia",
+          "amount": "",
+          "unit": "",
+          "section": "Strogonow"
+        },
+        {
+          "id": "imp-22-13",
+          "name": "Mąka do zagęszczenia",
+          "amount": "3",
+          "unit": "łyżki",
+          "section": "Strogonow"
+        },
+        {
+          "id": "imp-22-14",
+          "name": "Słodka papryka, sól, pieprz",
+          "amount": "",
+          "unit": "do smaku",
+          "section": "Strogonow"
+        },
+        {
+          "id": "imp-22-15",
+          "name": "Ziemniaki",
+          "amount": "",
+          "unit": "",
+          "section": "Kluska"
+        },
+        {
+          "id": "imp-22-16",
+          "name": "Mąka ziemniaczana",
+          "amount": "",
+          "unit": "",
+          "section": "Kluska"
+        },
+        {
+          "id": "imp-22-17",
+          "name": "Jajko",
+          "amount": "1",
+          "unit": "szt.",
+          "section": "Kluska"
+        }
       ],
       "steps": [
         {
@@ -852,14 +2106,46 @@
       "cookTimeMinutes": 90,
       "servings": 12,
       "difficulty": "Średni",
-      "groups": ["Wigilia"],
+      "groups": [
+        "Wigilia"
+      ],
       "ingredients": [
-        { "id": "imp-23-1", "name": "Karkówka", "amount": "1", "unit": "szt." },
-        { "id": "imp-23-2", "name": "Szynka", "amount": "1", "unit": "szt." },
-        { "id": "imp-23-3", "name": "Schab", "amount": "1", "unit": "szt." },
-        { "id": "imp-23-4", "name": "Boczek", "amount": "1", "unit": "szt." },
-        { "id": "imp-23-5", "name": "Czosnek", "amount": "", "unit": "do smaku" },
-        { "id": "imp-23-6", "name": "Majeranek, oregano, ziele angielskie, liść laurowy, pieprz", "amount": "", "unit": "do smaku" }
+        {
+          "id": "imp-23-1",
+          "name": "Karkówka",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-23-2",
+          "name": "Szynka",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-23-3",
+          "name": "Schab",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-23-4",
+          "name": "Boczek",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-23-5",
+          "name": "Czosnek",
+          "amount": "",
+          "unit": "do smaku"
+        },
+        {
+          "id": "imp-23-6",
+          "name": "Majeranek, oregano, ziele angielskie, liść laurowy, pieprz",
+          "amount": "",
+          "unit": "do smaku"
+        }
       ],
       "steps": [
         {
@@ -880,14 +2166,46 @@
       "cookTimeMinutes": 10,
       "servings": 12,
       "difficulty": "Łatwy",
-      "groups": ["Wigilia"],
+      "groups": [
+        "Wigilia"
+      ],
       "ingredients": [
-        { "id": "imp-24-1", "name": "Wafle", "amount": "1", "unit": "opakowanie" },
-        { "id": "imp-24-2", "name": "Mleko w proszku", "amount": "1", "unit": "opakowanie" },
-        { "id": "imp-24-3", "name": "Cukier", "amount": "1", "unit": "szklanki" },
-        { "id": "imp-24-4", "name": "Kakao", "amount": "", "unit": "" },
-        { "id": "imp-24-5", "name": "Masło", "amount": "1", "unit": "szt." },
-        { "id": "imp-24-6", "name": "Mleko", "amount": "", "unit": "" }
+        {
+          "id": "imp-24-1",
+          "name": "Wafle",
+          "amount": "1",
+          "unit": "opakowanie"
+        },
+        {
+          "id": "imp-24-2",
+          "name": "Mleko w proszku",
+          "amount": "1",
+          "unit": "opakowanie"
+        },
+        {
+          "id": "imp-24-3",
+          "name": "Cukier",
+          "amount": "1",
+          "unit": "szklanki"
+        },
+        {
+          "id": "imp-24-4",
+          "name": "Kakao",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-24-5",
+          "name": "Masło",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-24-6",
+          "name": "Mleko",
+          "amount": "",
+          "unit": ""
+        }
       ],
       "steps": [
         {
@@ -908,16 +2226,58 @@
       "cookTimeMinutes": 10,
       "servings": 16,
       "difficulty": "Łatwy",
-      "groups": ["Wigilia"],
+      "groups": [
+        "Wigilia"
+      ],
       "ingredients": [
-        { "id": "imp-25-1", "name": "Mleko w proszku", "amount": "1", "unit": "opakowanie" },
-        { "id": "imp-25-2", "name": "Krakersy", "amount": "1", "unit": "opakowanie" },
-        { "id": "imp-25-3", "name": "Masło", "amount": "1", "unit": "szt." },
-        { "id": "imp-25-4", "name": "Mleko", "amount": "", "unit": "" },
-        { "id": "imp-25-5", "name": "Cukier", "amount": "", "unit": "" },
-        { "id": "imp-25-6", "name": "Orzechy ziemne", "amount": "1", "unit": "opakowanie" },
-        { "id": "imp-25-7", "name": "Wafle", "amount": "1", "unit": "opakowanie" },
-        { "id": "imp-25-8", "name": "Kakao", "amount": "", "unit": "" }
+        {
+          "id": "imp-25-1",
+          "name": "Mleko w proszku",
+          "amount": "1",
+          "unit": "opakowanie"
+        },
+        {
+          "id": "imp-25-2",
+          "name": "Krakersy",
+          "amount": "1",
+          "unit": "opakowanie"
+        },
+        {
+          "id": "imp-25-3",
+          "name": "Masło",
+          "amount": "1",
+          "unit": "szt."
+        },
+        {
+          "id": "imp-25-4",
+          "name": "Mleko",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-25-5",
+          "name": "Cukier",
+          "amount": "",
+          "unit": ""
+        },
+        {
+          "id": "imp-25-6",
+          "name": "Orzechy ziemne",
+          "amount": "1",
+          "unit": "opakowanie"
+        },
+        {
+          "id": "imp-25-7",
+          "name": "Wafle",
+          "amount": "1",
+          "unit": "opakowanie"
+        },
+        {
+          "id": "imp-25-8",
+          "name": "Kakao",
+          "amount": "",
+          "unit": ""
+        }
       ],
       "steps": [
         {
@@ -930,5 +2290,70 @@
       "updatedAt": "2026-12-12T20:45:00.000Z"
     }
   ],
-  "shoppingList": []
+  "groups": [
+    {
+      "id": "swieta",
+      "name": "Święta",
+      "icon": "🎄",
+      "description": "Przepisy świąteczne z kolekcji rodzinnej"
+    },
+    {
+      "id": "wigilia",
+      "name": "Wigilia",
+      "icon": "🕯️",
+      "description": "Tradycyjne dania i przygotowania na Wigilię"
+    },
+    {
+      "id": "ogolne",
+      "name": "Ogólne",
+      "icon": "📖",
+      "description": "Domowe obiady, zupy i wypieki na co dzień"
+    }
+  ],
+  "shoppingList": [
+    {
+      "id": "shop-1",
+      "recipeId": "rec-barszcz-wigilijny",
+      "recipeTitle": "Tradycyjny Barszcz Wigilijny",
+      "name": "Buraki czerwone",
+      "amount": "1.5",
+      "unit": "kg",
+      "checked": false,
+      "category": "Warzywa i owoce",
+      "createdAt": "2026-12-29T15:41:30.885Z"
+    },
+    {
+      "id": "shop-2",
+      "recipeId": "rec-barszcz-wigilijny",
+      "recipeTitle": "Tradycyjny Barszcz Wigilijny",
+      "name": "Suszone borowiki leśne",
+      "amount": "40",
+      "unit": "g",
+      "checked": true,
+      "category": "Sypkie i przyprawy",
+      "createdAt": "2026-12-29T15:41:30.886Z"
+    },
+    {
+      "id": "shop-3",
+      "recipeId": "rec-pierogi-grzyby",
+      "recipeTitle": "Pierogi Wigilijne z Kapustą i Grzybami",
+      "name": "Kapusta kiszona dobrej jakości",
+      "amount": "800",
+      "unit": "g",
+      "checked": false,
+      "category": "Przetwory",
+      "createdAt": "2026-12-29T15:41:30.886Z"
+    },
+    {
+      "id": "shop-4",
+      "recipeId": "rec-spaghetti-carbonara",
+      "recipeTitle": "Kremowe Spaghetti Carbonara",
+      "name": "Ser Pecorino Romano",
+      "amount": "50",
+      "unit": "g",
+      "checked": false,
+      "category": "Nabiał",
+      "createdAt": "2026-12-29T15:41:30.886Z"
+    }
+  ]
 }
